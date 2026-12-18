@@ -36,6 +36,10 @@ python3 tests/run_tests.py      # усі сценарії, ~1 хв; код ви�
 python3 tools/build.py          # -> dist/UltimateDrones-<версія>.zip
 ```
 
+## Ліцензія
+
+[GNU GPL v3](LICENSE) — як і в інших моїх проєктах (SME).
+
 ## Автор
 
 MrGabenDima (Nexus Mods)
