@@ -1,0 +1,43 @@
+{
+  "objectName": "smartlogisticsmarker",
+  "colonyTags": [
+    "tech"
+  ],
+  "rarity": "Common",
+  "category": "other",
+  "price": 20,
+  "printable": false,
+  "race": "generic",
+  "description": "Логістичний маркер «Куди». Постав поряд зі скринею (до 2 тайлів) — логістичні дрони станцій і складів розкладатимуть у неї предмети.",
+  "shortdescription": "Маркер «Куди»",
+  "inventoryIcon": "smartlogisticsmarkericon.png",
+  "lightColor": [
+    40,
+    110,
+    60
+  ],
+  "orientations": [
+    {
+      "image": "smartlogisticsmarker.png",
+      "imagePosition": [
+        0,
+        0
+      ],
+      "spaceScan": 0.1,
+      "anchors": [
+        "background"
+      ]
+    },
+    {
+      "image": "smartlogisticsmarker.png",
+      "imagePosition": [
+        0,
+        0
+      ],
+      "spaceScan": 0.1,
+      "anchors": [
+        "bottom"
+      ]
+    }
+  ]
+}

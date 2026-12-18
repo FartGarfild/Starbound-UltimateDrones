@@ -1,0 +1,230 @@
+-- Smart Drones: спільний запуск "дому" для станцій і рюкзаків.
+-- Базові параметри рівня — /smartdrones.config (tierKey).
+-- Поверх них — налаштування персонажа з пульта (player property "smartdrones_settings").
+require "/scripts/smartdrone/home.lua"
+require "/scripts/smartdrone/settings.lua"
+require "/scripts/smartdrone/logistics.lua"
+require "/scripts/smartdrone/transport.lua"
+
+SmartDroneEntry = {}
+
+local function log(fmt, ...)
+  if sb and sb.logInfo then sb.logInfo("[SmartDrones] " .. fmt, ...) end
+end
+
+local function buildHome(st, ignoreIds)
+  local t = SmartDroneSettings.applyOverrides(st.base, st.overrides, st.level, st.section)
+  local kinds = SmartDroneSettings.kinds(t, st.defaultType)
+  -- станції: + логістичні дрони (не залежать від "дронів на рівень")
+  local lg = SmartDroneSettings.all().logistics
+  if st.mode == "dock" and type(lg) == "table" and lg.enabled ~= false and (lg.count or 0) > 0 then
+    table.insert(kinds, { type = "smartlogisticsdrone", count = lg.count, config = lg.drone or {} })
+  end
+  local scanCfg = kinds[1].config
+  for _, k in ipairs(kinds) do
+    if k.type == "smartminingdrone" then scanCfg = k.config break end
+  end
+  return SmartDroneHome.new({
+    mode = st.mode,
+    getPos = st.getPos,
+    spawnPos = st.spawnPos,
+    kinds = kinds,
+    scanConfig = scanCfg,
+    respawnTime = t.respawnTime or 5.0,
+    tilesPerUpdate = t.tilesPerUpdate or 300,
+    scanOre = SmartDroneSettings.hasMiners(kinds),
+    ignoreIds = ignoreIds
+  })
+end
+
+function SmartDroneEntry.setOverrides(st, ov)
+  if type(ov) ~= "table" then ov = {} end
+  if SmartDroneSettings.same(ov, st.overrides) then return false end
+  st.overrides = SmartDroneSettings.deepcopy(ov)
+  if st.mode == "dock" and storage then storage.smartdroneSettings = st.overrides end
+  local ignore = st.home and st.home:dismissAll() or nil
+  st.home = buildHome(st, ignore)
+  log("%s: settings applied (speed=%s radius=%s drill=%s perLevel=%s)", st.key,
+    tostring(ov.flySpeed), tostring(ov.workRadius), tostring(ov.drillTime), tostring(ov.perLevel))
+  return true
+end
+
+-- чий персонаж задає налаштування: рюкзак — свій гравець; станція — найближчий гравець поруч
+local function settingsSource(st)
+  if st.mode == "owner" then return entity.id() end
+  if not world.playerQuery then return nil end
+  local pos = st.getPos()
+  local ok, ids = pcall(world.playerQuery, pos, st.pollRadius)
+  if not ok or not ids then return nil end
+  local best, bestD
+  for _, id in ipairs(ids) do
+    local p = world.entityPosition(id)
+    if p then
+      local d = world.distance(p, pos)
+      d = d[1] * d[1] + d[2] * d[2]
+      if not bestD or d < bestD then best, bestD = id, d end
+    end
+  end
+  return best
+end
+
+local function newState(mode, defaultType, getPos, spawnPos)
+  local key = config.getParameter("tierKey") or config.getParameter("objectName")
+  local st = {
+    mode = mode, key = key, defaultType = defaultType,
+    base = SmartDroneSettings.tier(key),
+    level = SmartDroneSettings.levelOf(key),
+    section = (mode == "dock") and "dock" or "pack",
+    selfLoadTimer = 0,
+    getPos = getPos, spawnPos = spawnPos,
+    pollTimer = 0, pollInterval = (mode == "dock") and 5 or 2, pollRadius = 100,
+    overrides = {}
+  }
+  if mode == "dock" and storage and type(storage.smartdroneSettings) == "table" then
+    st.overrides = SmartDroneSettings.deepcopy(storage.smartdroneSettings)
+  end
+  st.home = buildHome(st)
+  if mode == "dock" then
+    st.logistics = SmartDroneLogistics.new({
+      dockId = entity.id(), getPos = st.getPos,
+      cfg = SmartDroneSettings.all().logistics or {}
+    })
+    message.setHandler("smartDrone_requestJob", function(_, _, droneId)
+      if not (st.home and st.home.drones[droneId]) then return nil end
+      return st.logistics:requestJob()
+    end)
+    message.setHandler("smartDrone_returnItem", function(_, _, droneId, item)
+      st.logistics:returnItem(item)
+      return true
+    end)
+    -- перемикач "заповнювати порожні скрині" (вікно сховища будь-якої станції)
+    st.logistics.fillEmpty = (storage and storage.fillEmpty) and true or false
+    message.setHandler("smartDrone_getHubOptions", function()
+      return { fillEmpty = st.logistics.fillEmpty }
+    end)
+    message.setHandler("smartDrone_setHubOptions", function(_, _, opts)
+      if type(opts) ~= "table" then return false end
+      st.logistics.fillEmpty = opts.fillEmpty and true or false
+      if storage then storage.fillEmpty = st.logistics.fillEmpty end
+      st.logistics.noDest = {}      -- одразу переглянути предмети, яким раніше не було місця
+      return { fillEmpty = st.logistics.fillEmpty }
+    end)
+  end
+  message.setHandler("smartDrone_applySettings", function(_, _, ov)
+    SmartDroneEntry.setOverrides(st, ov)
+    return true
+  end)
+  return st
+end
+
+function SmartDroneEntry.dock(defaultType)
+  local p = entity.position()
+  local dockPos = { p[1] + 0.5, p[2] + 1.5 }
+  return newState("dock", defaultType,
+    function() return dockPos end,
+    function() return { dockPos[1], dockPos[2] + 2 } end)
+end
+
+-- логістична станція (хаб): вантажні дрони + сортувальники сховища
+function SmartDroneEntry.hub()
+  local p = entity.position()
+  local hubPos = { p[1] + 0.5, p[2] + 1.5 }
+  local st = newState("dock", "smartcargodrone",
+    function() return hubPos end,
+    function() return { hubPos[1], hubPos[2] + 2 } end)
+  st.section = "hub"     -- пульт хабів не змінює
+  local lg = SmartDroneSettings.all().logistics or {}
+  st.transport = SmartDroneTransport.new({
+    hubId = entity.id(), getPos = st.getPos,
+    radius = (st.base.drone or {}).workRadius or 300,
+    cfg = lg,
+    destPositions = function()
+      local out = {}
+      for _, c in ipairs(st.logistics and st.logistics.chests or {}) do out[#out + 1] = c.pos end
+      return out
+    end
+  })
+  message.setHandler("smartDrone_requestTransport", function(_, _, droneId)
+    if not (st.home and st.home.drones[droneId]) then return nil end
+    return st.transport:requestJob(droneId)
+  end)
+  message.setHandler("smartDrone_sourceVisited", function(_, _, droneId, pos, took, gone)
+    st.transport:visited(droneId, pos, took, gone)
+    return true
+  end)
+  return st
+end
+
+function SmartDroneEntry.pack(defaultType)
+  local st = newState("owner", defaultType,
+    function() return mcontroller.position() end,
+    function() local q = mcontroller.position(); return { q[1], q[2] + 3 } end)
+  local prot = SmartDroneSettings.protections(st.base.protection)
+  if #prot > 0 and effect and effect.addStatModifierGroup then
+    local ok, gid = pcall(effect.addStatModifierGroup, prot)
+    if ok then st.protectionGroup = gid end
+  end
+  return st
+end
+
+function SmartDroneEntry.update(st, dt)
+  st.home:update(dt)
+  if st.logistics then st.logistics:update(dt) end
+  if st.transport then st.transport:update(dt) end
+  -- станції тримають свою ділянку завантаженою (працюють, поки ти на планеті)
+  if st.mode == "dock" and world.loadRegion then
+    local lg = SmartDroneSettings.all().logistics or {}
+    if lg.keepStationsLoaded then
+      st.selfLoadTimer = st.selfLoadTimer - dt
+      if st.selfLoadTimer <= 0 then
+        st.selfLoadTimer = 1.0
+        local p = st.getPos()
+        pcall(world.loadRegion, { p[1] - 16, p[2] - 16, p[1] + 16, p[2] + 16 })
+      end
+    end
+  end
+  if st.promise and st.promise:finished() then
+    if st.promise:succeeded() then
+      local r = st.promise:result()
+      if type(r) == "table" then
+        SmartDroneEntry.setOverrides(st, r[st.section])
+        if st.mode == "owner" then SmartDroneEntry.applyModules(st, r.modules, r.modulesKey) end
+      end
+    end
+    st.promise = nil
+  end
+  st.pollTimer = st.pollTimer - dt
+  if st.pollTimer <= 0 and not st.promise then
+    st.pollTimer = st.pollInterval
+    local pid = settingsSource(st)
+    if pid then st.promise = world.sendEntityMessage(pid, "smartDrone_getSettings") end
+  end
+end
+
+-- ефекти додаткових модулів рюкзака (модуль 1 — рідний слот, його вмикає сама гра)
+local MODULES_CATEGORY = "smartdronemodules"
+function SmartDroneEntry.applyModules(st, effects, key)
+  key = key or ""
+  if key == (st.modulesKey or "") then return end
+  st.modulesKey = key
+  if not (status and status.setPersistentEffects) then return end
+  if type(effects) == "table" and #effects > 0 then
+    pcall(status.setPersistentEffects, MODULES_CATEGORY, effects)
+    log("%s: modules applied: %s", st.key, key)
+  else
+    pcall(status.clearPersistentEffects, MODULES_CATEGORY)
+  end
+end
+
+function SmartDroneEntry.stop(st)
+  if not st then return end
+  if st.mode == "owner" and st.modulesKey and st.modulesKey ~= "" and status and status.clearPersistentEffects then
+    pcall(status.clearPersistentEffects, MODULES_CATEGORY)
+    st.modulesKey = nil
+  end
+  if st.home then st.home:dismissAll() end
+  if st.protectionGroup and effect and effect.removeStatModifierGroup then
+    pcall(effect.removeStatModifierGroup, st.protectionGroup)
+    st.protectionGroup = nil
+  end
+end

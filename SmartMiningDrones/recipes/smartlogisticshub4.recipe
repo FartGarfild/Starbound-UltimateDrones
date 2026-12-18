@@ -1,0 +1,24 @@
+{
+  "input": [
+    {
+      "item": "smartlogisticshub3",
+      "count": 1
+    },
+    {
+      "item": "durasteelbar",
+      "count": 10
+    },
+    {
+      "item": "refinedviolium",
+      "count": 10
+    }
+  ],
+  "output": {
+    "item": "smartlogisticshub4",
+    "count": 1
+  },
+  "groups": [
+    "plain",
+    "all"
+  ]
+}

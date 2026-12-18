@@ -1,0 +1,45 @@
+{
+  "objectName": "smartcombatdock2",
+  "colonyTags": [
+    "tech"
+  ],
+  "rarity": "Rare",
+  "category": "storage",
+  "price": 1000,
+  "printable": false,
+  "race": "generic",
+  "description": "Бойовий док на 4 дронів. Дрони атакують агресивних монстрів у радіусі 600 тайлів. Дроп і пікселі з убитих монстрів складаються сюди.",
+  "shortdescription": "Бойовий док дронів II",
+  "learnBlueprintsOnPickup": [
+    "smartcombatdock3"
+  ],
+  "inventoryIcon": "smartcombatdock2icon.png",
+  "orientations": [
+    {
+      "image": "smartcombatdock2.png",
+      "imagePosition": [
+        -12,
+        0
+      ],
+      "spaceScan": 0.1,
+      "anchors": [
+        "bottom"
+      ]
+    }
+  ],
+  "lightColor": [
+    255,
+    140,
+    60
+  ],
+  "scripts": [
+    "/objects/smartcombat/smartcombatdock.lua"
+  ],
+  "scriptDelta": 10,
+  "objectType": "container",
+  "slotCount": 48,
+  "uiConfig": "/interface/smartdrones/hub48.config",
+  "frameCooldown": 5,
+  "autoCloseCooldown": 3600,
+  "tierKey": "smartcombatdock2"
+}

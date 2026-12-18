@@ -1,0 +1,21 @@
+{
+  "itemName": "smartcombatpack2",
+  "price": 1400,
+  "inventoryIcon": "icon2.png",
+  "maxStack": 1,
+  "rarity": "Rare",
+  "category": "backwear",
+  "tooltipKind": "back",
+  "description": "Рюкзак-носій 4 бойових дронів. Дрони атакують агресивних монстрів у радіусі 60 тайлів навколо тебе. Дроп і пікселі з убитих монстрів ідуть прямо в інвентар. Захист: нескінченне дихання, +40% до стихійних опорів, +10% до фізичного. Модулі: 2 (1 звичайний + 1 через пульт).",
+  "shortdescription": "Бойовий рюкзак дронів II",
+  "learnBlueprintsOnPickup": [
+    "smartcombatpack3",
+    "smartcombopack2"
+  ],
+  "maleFrames": "back2.png",
+  "femaleFrames": "back2.png",
+  "statusEffects": [
+    "smartcombatpack2"
+  ],
+  "acceptsAugmentType": "back"
+}

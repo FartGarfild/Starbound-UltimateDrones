@@ -1,0 +1,119 @@
+{
+  "type": "smartminingdrone",
+  "shortdescription": "Шахтарський дрон",
+  "description": "Розумний дрон, що сам шукає й видобуває руду.",
+  "categories": [
+    "smartminingdrone"
+  ],
+  "parts": [],
+  "animation": "smartminingdrone.animation",
+  "dropPools": [],
+  "baseParameters": {
+    "scripts": [
+      "/monsters/smartdrone/smartminingdrone.lua"
+    ],
+    "initialScriptDelta": 1,
+    "scriptDelta": 1,
+    "persistent": false,
+    "aggressive": false,
+    "capturable": false,
+    "relocatable": false,
+    "damageTeamType": "ghostly",
+    "damageTeam": 0,
+    "metaBoundBox": [
+      -2,
+      -2,
+      2,
+      2
+    ],
+    "scale": 1.0,
+    "knockoutTime": 0.1,
+    "movementSettings": {
+      "collisionPoly": [
+        [
+          -0.5,
+          -0.5
+        ],
+        [
+          0.5,
+          -0.5
+        ],
+        [
+          0.5,
+          0.5
+        ],
+        [
+          -0.5,
+          0.5
+        ]
+      ],
+      "mass": 1.0,
+      "walkSpeed": 0,
+      "runSpeed": 0,
+      "gravityEnabled": false,
+      "collisionEnabled": false,
+      "airFriction": 2.0,
+      "airForce": 80,
+      "flySpeed": 14
+    },
+    "statusSettings": {
+      "statusProperties": {
+        "targetMaterialKind": "robotic"
+      },
+      "appliesEnvironmentStatusEffects": false,
+      "appliesWeatherStatusEffects": false,
+      "minimumLiquidStatusEffectPercentage": 0.1,
+      "primaryScriptSources": [
+        "/stats/monster_primary.lua"
+      ],
+      "primaryScriptDelta": 5,
+      "stats": {
+        "maxHealth": {
+          "baseValue": 100
+        },
+        "protection": {
+          "baseValue": 100.0
+        },
+        "healthRegen": {
+          "baseValue": 0.0
+        },
+        "invulnerable": {
+          "baseValue": 1.0
+        },
+        "knockbackStunTime": {
+          "baseValue": 0.0
+        },
+        "knockbackThreshold": {
+          "baseValue": 9999
+        },
+        "powerMultiplier": {
+          "baseValue": 1.0
+        },
+        "grit": {
+          "baseValue": 1.0
+        }
+      },
+      "resources": {
+        "stunned": {
+          "deltaValue": -1.0,
+          "initialValue": 0.0
+        },
+        "health": {
+          "maxStat": "maxHealth",
+          "deltaStat": "healthRegen",
+          "defaultPercentage": 100
+        }
+      }
+    },
+    "mouthOffset": [
+      0,
+      0
+    ],
+    "feetOffset": [
+      0,
+      -8
+    ],
+    "knockoutEffect": "blink",
+    "knockoutAnimationStates": {}
+  }
+}

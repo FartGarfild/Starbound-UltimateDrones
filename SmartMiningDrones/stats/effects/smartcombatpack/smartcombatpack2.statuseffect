@@ -1,0 +1,11 @@
+{
+  "name": "smartcombatpack2",
+  "defaultDuration": 1,
+  "scripts": [
+    "smartcombatpack.lua"
+  ],
+  "scriptDelta": 10,
+  "effectConfig": {
+    "tierKey": "smartcombatpack2"
+  }
+}

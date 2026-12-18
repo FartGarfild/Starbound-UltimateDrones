@@ -1,0 +1,24 @@
+{
+  "input": [
+    {
+      "item": "smartlogisticshub2",
+      "count": 1
+    },
+    {
+      "item": "tungstenbar",
+      "count": 10
+    },
+    {
+      "item": "moonstonebar",
+      "count": 5
+    }
+  ],
+  "output": {
+    "item": "smartlogisticshub3",
+    "count": 1
+  },
+  "groups": [
+    "plain",
+    "all"
+  ]
+}

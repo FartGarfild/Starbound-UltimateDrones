@@ -1,0 +1,21 @@
+{
+  "itemName": "smartdronepack3",
+  "price": 1800,
+  "inventoryIcon": "icon3.png",
+  "maxStack": 1,
+  "rarity": "Rare",
+  "category": "backwear",
+  "tooltipKind": "back",
+  "description": "Рюкзак-носій 6 шахтарських дронів. Поки він на спині, дрони копають руду в радіусі 60 тайлів навколо тебе і приносять тобі. Пауза, коли поруч вороги. Захист: нескінченне дихання, +60% до стихійних опорів, +15% до фізичного. Модулі: 3 (1 звичайний + 2 через пульт).",
+  "shortdescription": "Рюкзак шахтарських дронів III",
+  "learnBlueprintsOnPickup": [
+    "smartdronepack4",
+    "smartcombopack3"
+  ],
+  "maleFrames": "back3.png",
+  "femaleFrames": "back3.png",
+  "statusEffects": [
+    "smartdronepack3"
+  ],
+  "acceptsAugmentType": "back"
+}

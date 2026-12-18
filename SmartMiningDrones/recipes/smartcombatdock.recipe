@@ -1,0 +1,20 @@
+{
+  "input": [
+    {
+      "item": "ironbar",
+      "count": 12
+    },
+    {
+      "item": "copperbar",
+      "count": 8
+    }
+  ],
+  "output": {
+    "item": "smartcombatdock",
+    "count": 1
+  },
+  "groups": [
+    "plain",
+    "all"
+  ]
+}

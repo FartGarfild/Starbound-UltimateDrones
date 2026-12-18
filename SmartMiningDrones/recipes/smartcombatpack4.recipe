@@ -1,0 +1,24 @@
+{
+  "input": [
+    {
+      "item": "smartcombatpack3",
+      "count": 1
+    },
+    {
+      "item": "durasteelbar",
+      "count": 12
+    },
+    {
+      "item": "refinedviolium",
+      "count": 12
+    }
+  ],
+  "output": {
+    "item": "smartcombatpack4",
+    "count": 1
+  },
+  "groups": [
+    "plain",
+    "all"
+  ]
+}

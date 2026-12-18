@@ -1,0 +1,16 @@
+{
+  "input": [
+    {
+      "item": "copperbar",
+      "count": 1
+    }
+  ],
+  "output": {
+    "item": "smartlogisticssource",
+    "count": 2
+  },
+  "groups": [
+    "plain",
+    "all"
+  ]
+}

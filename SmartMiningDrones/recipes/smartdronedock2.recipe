@@ -1,0 +1,24 @@
+{
+  "input": [
+    {
+      "item": "smartdronedock",
+      "count": 1
+    },
+    {
+      "item": "silverbar",
+      "count": 10
+    },
+    {
+      "item": "goldbar",
+      "count": 5
+    }
+  ],
+  "output": {
+    "item": "smartdronedock2",
+    "count": 1
+  },
+  "groups": [
+    "plain",
+    "all"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "name": "smartdronepack",
+  "defaultDuration": 1,
+  "scripts": [
+    "smartdronepack.lua"
+  ],
+  "scriptDelta": 10,
+  "effectConfig": {
+    "tierKey": "smartdronepack"
+  }
+}

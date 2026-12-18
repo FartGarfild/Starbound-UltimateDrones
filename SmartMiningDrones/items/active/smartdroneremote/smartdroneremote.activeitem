@@ -1,0 +1,19 @@
+{
+  "itemName": "smartdroneremote",
+  "price": 150,
+  "maxStack": 1,
+  "rarity": "Uncommon",
+  "category": "tool",
+  "description": "Пульт дронів. Натисни, щоб відкрити налаштування: швидкість, радіус, буріння й кількість дронів. Окремо для рюкзаків і для станцій. Зберігається в персонажі.",
+  "shortdescription": "Пульт дронів",
+  "tooltipKind": "base",
+  "twoHanded": false,
+  "inventoryIcon": "smartdroneremoteicon.png",
+  "animation": "smartdroneremote.animation",
+  "animationParts": {
+    "remote": "smartdroneremote.png"
+  },
+  "scripts": [
+    "smartdroneremote.lua"
+  ]
+}

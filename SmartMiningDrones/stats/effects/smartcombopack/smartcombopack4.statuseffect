@@ -1,0 +1,11 @@
+{
+  "name": "smartcombopack4",
+  "defaultDuration": 1,
+  "scripts": [
+    "smartcombopack.lua"
+  ],
+  "scriptDelta": 10,
+  "effectConfig": {
+    "tierKey": "smartcombopack4"
+  }
+}

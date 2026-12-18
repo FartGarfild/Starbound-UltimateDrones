@@ -1,0 +1,22 @@
+{
+  "animatedParts": {
+    "parts": {
+      "remote": {
+        "properties": {
+          "zLevel": 0,
+          "centered": true,
+          "image": "<partImage>",
+          "offset": [
+            0.5,
+            0.25
+          ]
+        }
+      }
+    }
+  },
+  "sounds": {
+    "open": [
+      "/sfx/interface/clickon_success.ogg"
+    ]
+  }
+}

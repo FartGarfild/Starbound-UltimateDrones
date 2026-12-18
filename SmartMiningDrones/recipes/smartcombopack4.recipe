@@ -1,0 +1,20 @@
+{
+  "input": [
+    {
+      "item": "smartdronepack4",
+      "count": 1
+    },
+    {
+      "item": "smartcombatpack4",
+      "count": 1
+    }
+  ],
+  "output": {
+    "item": "smartcombopack4",
+    "count": 1
+  },
+  "groups": [
+    "plain",
+    "all"
+  ]
+}

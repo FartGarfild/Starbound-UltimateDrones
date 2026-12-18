@@ -1,0 +1,24 @@
+{
+  "input": [
+    {
+      "item": "smartdronepack2",
+      "count": 1
+    },
+    {
+      "item": "tungstenbar",
+      "count": 12
+    },
+    {
+      "item": "moonstonebar",
+      "count": 6
+    }
+  ],
+  "output": {
+    "item": "smartdronepack3",
+    "count": 1
+  },
+  "groups": [
+    "plain",
+    "all"
+  ]
+}
