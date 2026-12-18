@@ -1,0 +1,9 @@
+{
+  "name": "UltimateDrones",
+  "friendlyName": "Ultimate Drones",
+  "author": "MrGabenDima",
+  "version": "1.0.0",
+  "description": "Автономні дрони для Starbound (розраховано на Frackin Universe): шахтарські, бойові й логістичні станції, рюкзаки з дронами, маркери складу «Звідки»/«Куди», пульт налаштувань, модулі рюкзаків.",
+  "includes": [],
+  "priority": 0
+}

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Smart Drones — усі імітації одним запуском.
+"""Ultimate Drones — усі імітації одним запуском.
 Потрібно: Python 3 і lupa (pip install lupa). Запуск: python3 tests/run_tests.py
 Кожен сценарій ганяє справжні Lua-скрипти мода на імітованому API Starbound."""
 import os, sys, subprocess, contextlib, io

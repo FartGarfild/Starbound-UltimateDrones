@@ -1,5 +1,5 @@
 import os
-MOD_ROOT = os.environ.get('MOD_ROOT') or os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'SmartMiningDrones'))
+MOD_ROOT = os.environ.get('MOD_ROOT') or os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'UltimateDrones'))
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 import json, time, sys
 from lupa import lua53
