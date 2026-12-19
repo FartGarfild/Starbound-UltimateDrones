@@ -1,0 +1,57 @@
+{
+  "animatedParts": {
+    "stateTypes": {
+      "body": {
+        "priority": 0,
+        "default": "idle",
+        "states": {
+          "idle": {
+            "frames": 2,
+            "cycle": 0.3,
+            "mode": "loop"
+          }
+        }
+      }
+    },
+    "parts": {
+      "body": {
+        "properties": {
+          "centered": true,
+          "zLevel": 1
+        },
+        "partStates": {
+          "body": {
+            "idle": {
+              "properties": {
+                "image": "/monsters/smartbuilder/builderdrone.png:idle.<frame>"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "lights": {
+    "glow": {
+      "active": true,
+      "position": [
+        0,
+        0
+      ],
+      "color": [
+        255,
+        180,
+        60
+      ]
+    }
+  },
+  "particleEmitters": {},
+  "sounds": {},
+  "effects": {
+    "blink": {
+      "type": "flash",
+      "time": 0,
+      "directives": "?multiply=ffffff00"
+    }
+  }
+}

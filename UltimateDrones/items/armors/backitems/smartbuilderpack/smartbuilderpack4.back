@@ -1,0 +1,17 @@
+{
+  "itemName": "smartbuilderpack4",
+  "price": 2600,
+  "inventoryIcon": "icon4.png",
+  "maxStack": 1,
+  "rarity": "Legendary",
+  "category": "backwear",
+  "tooltipKind": "back",
+  "description": "Рюкзак-носій 8 дронів-будівельників. Інструментом будівника постав два кути, у пульті («Будівництво») вибери фігуру, шари й блоки — дрони беруть блоки з твого інвентаря й будують у радіусі 120 тайлів. Захист: нескінченне дихання, +60% до стихійних опорів, +20% до фізичного. Також імунітет до дебафів і небезпек середовища. Модулі: 4 (1 звичайний + 3 через пульт).",
+  "shortdescription": "Рюкзак дронів-будівельників IV",
+  "maleFrames": "back4.png",
+  "femaleFrames": "back4.png",
+  "statusEffects": [
+    "smartbuilderpack4"
+  ],
+  "acceptsAugmentType": "back"
+}

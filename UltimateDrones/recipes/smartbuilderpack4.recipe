@@ -1,0 +1,24 @@
+{
+  "input": [
+    {
+      "item": "smartbuilderpack3",
+      "count": 1
+    },
+    {
+      "item": "durasteelbar",
+      "count": 12
+    },
+    {
+      "item": "refinedviolium",
+      "count": 12
+    }
+  ],
+  "output": {
+    "item": "smartbuilderpack4",
+    "count": 1
+  },
+  "groups": [
+    "plain",
+    "all"
+  ]
+}

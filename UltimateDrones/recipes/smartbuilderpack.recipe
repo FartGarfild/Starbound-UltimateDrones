@@ -1,0 +1,20 @@
+{
+  "input": [
+    {
+      "item": "ironbar",
+      "count": 15
+    },
+    {
+      "item": "copperbar",
+      "count": 8
+    }
+  ],
+  "output": {
+    "item": "smartbuilderpack",
+    "count": 1
+  },
+  "groups": [
+    "plain",
+    "all"
+  ]
+}

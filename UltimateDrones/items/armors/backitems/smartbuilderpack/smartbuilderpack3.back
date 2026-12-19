@@ -1,0 +1,20 @@
+{
+  "itemName": "smartbuilderpack3",
+  "price": 1800,
+  "inventoryIcon": "icon3.png",
+  "maxStack": 1,
+  "rarity": "Rare",
+  "category": "backwear",
+  "tooltipKind": "back",
+  "description": "Рюкзак-носій 6 дронів-будівельників. Інструментом будівника постав два кути, у пульті («Будівництво») вибери фігуру, шари й блоки — дрони беруть блоки з твого інвентаря й будують у радіусі 90 тайлів. Захист: нескінченне дихання, +60% до стихійних опорів, +15% до фізичного. Модулі: 3 (1 звичайний + 2 через пульт).",
+  "shortdescription": "Рюкзак дронів-будівельників III",
+  "maleFrames": "back3.png",
+  "femaleFrames": "back3.png",
+  "statusEffects": [
+    "smartbuilderpack3"
+  ],
+  "acceptsAugmentType": "back",
+  "learnBlueprintsOnPickup": [
+    "smartbuilderpack4"
+  ]
+}

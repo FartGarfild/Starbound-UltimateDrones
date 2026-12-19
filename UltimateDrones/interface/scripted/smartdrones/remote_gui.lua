@@ -104,3 +104,7 @@ end
 function close()
   pane.dismiss()
 end
+
+function onBuild()
+  player.interact("ScriptPane", "/interface/scripted/smartdrones/build.config", player.id())
+end

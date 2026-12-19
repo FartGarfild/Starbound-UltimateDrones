@@ -5,6 +5,7 @@ require "/scripts/smartdrone/home.lua"
 require "/scripts/smartdrone/settings.lua"
 require "/scripts/smartdrone/logistics.lua"
 require "/scripts/smartdrone/transport.lua"
+require "/scripts/smartdrone/build.lua"
 
 SmartDroneEntry = {}
 
@@ -167,8 +168,50 @@ function SmartDroneEntry.pack(defaultType)
   return st
 end
 
+-- будівельний рюкзак: дрони будують фігуру із завдання (вікно «Будівництво» в пульті)
+function SmartDroneEntry.builderPack()
+  local st = SmartDroneEntry.pack("smartbuilderdrone")
+  st.build = SmartDroneBuild.new({
+    getPos = st.getPos,
+    getRadius = function()
+      local t = SmartDroneSettings.applyOverrides(st.base, st.overrides, st.level, st.section)
+      return (t.drone or {}).workRadius or 40
+    end,
+    droneCount = function()
+      local n = 0
+      for _ in pairs(st.home and st.home.drones or {}) do n = n + 1 end
+      return n
+    end,
+    carriedBy = function(item)
+      for _, c in pairs(st.carrying) do
+        if c == item then return true end
+      end
+      return false
+    end
+  })
+  st.carrying = {}       -- що несе кожен дрон (з запитів)
+  st.pollInterval = 1
+  message.setHandler("smartDrone_buildRequest", function(_, _, droneId, pos, carried)
+    if not (st.home and st.home.drones[droneId]) then return nil end
+    for id in pairs(st.carrying) do
+      if not st.home.drones[id] then st.carrying[id] = nil end
+    end
+    st.carrying[droneId] = carried
+    return st.build:request(droneId, pos, carried)
+  end)
+  message.setHandler("smartDrone_buildReport", function(_, _, droneId, tile, result)
+    st.build:report(droneId, tile, result)
+    return true
+  end)
+  message.setHandler("smartDrone_buildStatus", function()
+    return st.build:status()
+  end)
+  return st
+end
+
 function SmartDroneEntry.update(st, dt)
   st.home:update(dt)
+  if st.build then st.build:update(dt) end
   if st.logistics then st.logistics:update(dt) end
   if st.transport then st.transport:update(dt) end
   -- станції тримають свою ділянку завантаженою (працюють, поки ти на планеті)
@@ -189,6 +232,7 @@ function SmartDroneEntry.update(st, dt)
       if type(r) == "table" then
         SmartDroneEntry.setOverrides(st, r[st.section])
         if st.mode == "owner" then SmartDroneEntry.applyModules(st, r.modules, r.modulesKey) end
+        if st.build then st.build:setJob(r.build) end
       end
     end
     st.promise = nil

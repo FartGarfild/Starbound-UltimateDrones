@@ -4,7 +4,8 @@
 local PACKS = {
   smartdronepack = 1, smartdronepack2 = 2, smartdronepack3 = 3, smartdronepack4 = 4,
   smartcombatpack = 1, smartcombatpack2 = 2, smartcombatpack3 = 3, smartcombatpack4 = 4,
-  smartcombopack = 1, smartcombopack2 = 2, smartcombopack3 = 3, smartcombopack4 = 4
+  smartcombopack = 1, smartcombopack2 = 2, smartcombopack3 = 3, smartcombopack4 = 4,
+  smartbuilderpack = 1, smartbuilderpack2 = 2, smartbuilderpack3 = 3, smartbuilderpack4 = 4
 }
 local SLOTS = 3
 

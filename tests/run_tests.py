@@ -91,11 +91,85 @@ def gone():
     r, errs = runtr('removeSource', 150)
     return '701,100' not in r['sourceRegistry'], r
 case('Логістична станція: зниклий маркер «Звідки» прибирається', gone)
-for script, name in [('guitest.py', 'Вікно пульта (кліки, межі, збереження)'), ('modtest.py', 'Вікно модулів (слоти, обмін, рівні)')]:
+B = load('runbuild.py'); runbuild = B['runbuild']
+def conserved(r, start):
+    # блоки: інвентар + поставлене + у дронах + на землі = скільки було
+    inv = dict(x.split('=') for x in r['inventoryAfterUnequip'].split()) if r['inventoryAfterUnequip'] else {}
+    return sum(int(v) for v in inv.values()) + r['PLACED'] + r['groundAfterUnequip'] == start
+def b_room():
+    r, errs = runbuild('room', 60)
+    return (r['done'] and r['bg'] == 96 and r['fgInside'] == 0 and r['door'] == 0 and r['glassKept'] and r['fgBorder'] == 30
+            and r['dronesAfterUnequip'] == 0 and conserved(r, 400) and not errs), r
+case('Будівельний рюкзак: кімната з проходом, чужий блок не чіпає, блоки не губляться', b_room)
+def b_layers():
+    r, errs = runbuild('layers', 80)
+    return (r['fgAfter1'] == 34 and r['bgAfter1'] == 0 and r['done1'] and r['bgAfter2'] == 96 and r['fgAfter2'] == 34 and r['done2']), r
+case('Будівництво: режим шарів — спершу стіни, потім фон', b_layers)
+def b_walk():
+    r, errs = runbuild('walkaway', 80)
+    return (r['failedWhileStanding'] == 2 and r['fg'] == 36 and r['done'] and r['failed'] == 0), r
+case('Будівництво: тайли під гравцем добудовуються, коли він відійшов', b_walk)
+def b_short():
+    r, errs = runbuild('shortage', 60)
+    return (r['placed1'] == 10 and r['missing1'] == 'cobblestonematerial' and not r['done1'] and r['placed2'] == 28 and r['done2'] and r['inventoryAfterUnequip'] == 'cobblestonematerial=32'), r
+case('Будівництво: нестача блоків — чекають, докинув — добудовують', b_short)
+def b_float():
+    r, errs = runbuild('floating', 90)
+    return (r['pillar'] == 13 and r['frame'] == r['frameWant'] and r['airPlaced'] == 0 and conserved(r, 300)), r
+case('Будівництво: опора — від землі вгору, у повітрі без опори не ставить', b_float)
+def b_misc():
+    r1, _ = runbuild('notblock', 10); r2, _ = runbuild('far', 60); r3, _ = runbuild('stop', 30)
+    return (r1['notblock'] == 96 and r1['inv'] == 50 and r2['far1'] == 10 and r2['placed1'] == 0 and r2['placed2'] == 10
+            and r3['placedAfter'] - r3['placedAtStop'] <= 8 and not r3['statusActive'] and r3['inventoryAfterUnequip'] == f"cobblestonematerial={500 - r3['PLACED']}"), (r1, r2, r3)
+case('Будівництво: не-блок, задалеко, «Стоп»', b_misc)
+def b_tiers():
+    out = {}
+    for tier in ('smartbuilderpack', 'smartbuilderpack3', 'smartbuilderpack4'):
+        r, errs = runbuild('room', 60, tier); out[tier] = (r['done'], r['drones'], errs)
+    return all(v[0] and not v[2] for v in out.values()) and [v[1] for v in out.values()] == [2, 6, 8], out
+case('Будівельні рюкзаки I, III, IV', b_tiers)
+for script, name in [('guitest.py', 'Вікно пульта (кліки, межі, збереження)'), ('modtest.py', 'Вікно модулів (слоти, обмін, рівні)'), ('buildguitest.py', 'Вікно «Будівництво» та інструмент будівника')]:
     def run(script=script):
         out = subprocess.run([sys.executable, script], capture_output=True, text=True).stdout
         return 'УСЕ ГАРАЗД' in out, out[-400:]
     case(name, run)
+
+def assets():
+    import json, re, glob
+    R = os.path.normpath(os.path.join(HERE, '..', 'UltimateDrones'))
+    bad = []
+    J = lambda p: json.loads(re.sub(r'//[^\n]*', '', open(p).read()))
+    items = set()
+    for p in glob.glob(R + '/**/*', recursive=True):
+        if p.endswith(('.back', '.activeitem', '.object', '.item')):
+            items.add(J(p).get('itemName') or J(p).get('objectName'))
+    vanilla = {'ironbar', 'copperbar', 'silverbar', 'goldbar', 'tungstenbar', 'moonstonebar', 'durasteelbar', 'refinedviolium'}
+    for p in glob.glob(R + '/recipes/*.recipe'):
+        r = J(p)
+        for i in r['input'] + [r['output']]:
+            if i['item'] not in items | vanilla: bad.append((p, i['item']))
+    for p in glob.glob(R + '/**/*.*', recursive=True):
+        if not p.endswith(('.back', '.activeitem', '.monstertype', '.statuseffect', '.animation', '.config', '.patch', '.object')): continue
+        try: J(p)
+        except Exception as e: bad.append((p, 'json', str(e))); continue
+        txt = open(p).read()
+        for ref in re.findall(r'"(/[^"<:]+\.(?:lua|png|config|animation|frames|ogg))', txt):
+            if 'smart' not in ref: continue   # решта — ресурси самої гри
+            if not os.path.exists(R + ref): bad.append((p, ref))
+        base = os.path.dirname(p)
+        for k in ('scripts',):
+            pass
+    for p in glob.glob(R + '/stats/effects/*/*.statuseffect') + glob.glob(R + '/items/active/*/*.activeitem'):
+        for s in J(p).get('scripts', []):
+            if not s.startswith('/') and not os.path.exists(os.path.join(os.path.dirname(p), s)): bad.append((p, s))
+    for p in glob.glob(R + '/items/armors/backitems/*/*.back'):
+        d = J(p)
+        for f in (d['inventoryIcon'], d['maleFrames']):
+            if not os.path.exists(os.path.join(os.path.dirname(p), f)): bad.append((p, f))
+        for e in d['statusEffects']:
+            if not glob.glob(R + f'/stats/effects/*/{e}.statuseffect'): bad.append((p, e))
+    return not bad, bad
+case('Ресурси: JSON, шляхи, рецепти, ефекти', assets)
 
 print(f'\n{sum(results)}/{len(results)} сценаріїв пройдено')
 sys.exit(0 if all(results) else 1)

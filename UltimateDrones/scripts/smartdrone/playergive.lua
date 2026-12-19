@@ -6,8 +6,10 @@ local SETTINGS_PROPERTY = "smartdrones_settings"
 local PACKS = {
   smartdronepack = 1, smartdronepack2 = 2, smartdronepack3 = 3, smartdronepack4 = 4,
   smartcombatpack = 1, smartcombatpack2 = 2, smartcombatpack3 = 3, smartcombatpack4 = 4,
-  smartcombopack = 1, smartcombopack2 = 2, smartcombopack3 = 3, smartcombopack4 = 4
+  smartcombopack = 1, smartcombopack2 = 2, smartcombopack3 = 3, smartcombopack4 = 4,
+  smartbuilderpack = 1, smartbuilderpack2 = 2, smartbuilderpack3 = 3, smartbuilderpack4 = 4
 }
+local BUILD_PROPERTY = "smartdrones_build"
 
 local function extraSlots(level)
   local ok, c = pcall(root.assetJson, "/smartdrones.config")
@@ -57,6 +59,17 @@ function init()
     local s = player.getProperty(SETTINGS_PROPERTY)
     if type(s) ~= "table" then s = {} end
     local effects, key = moduleEffects()
-    return { pack = s.pack or {}, dock = s.dock or {}, modules = effects, modulesKey = key }
+    local build = player.getProperty(BUILD_PROPERTY)
+    return { pack = s.pack or {}, dock = s.dock or {}, modules = effects, modulesKey = key,
+             build = (type(build) == "table") and build or nil }
+  end)
+  -- будівельний дрон бере блоки з інвентаря: віддає, скільки реально взято
+  message.setHandler("smartDrone_takeBlocks", function(_, _, item, count)
+    if type(item) ~= "string" or type(count) ~= "number" or count < 1 then return 0 end
+    local have = player.hasCountOfItem({ name = item, count = 1 }) or 0
+    local n = math.min(math.floor(count), have)
+    if n <= 0 then return 0 end
+    if player.consumeItem({ name = item, count = n }) then return n end
+    return 0
   end)
 end

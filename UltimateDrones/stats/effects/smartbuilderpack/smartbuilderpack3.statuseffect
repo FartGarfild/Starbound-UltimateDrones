@@ -1,0 +1,11 @@
+{
+  "name": "smartbuilderpack3",
+  "defaultDuration": 1,
+  "scripts": [
+    "smartbuilderpack.lua"
+  ],
+  "scriptDelta": 10,
+  "effectConfig": {
+    "tierKey": "smartbuilderpack3"
+  }
+}

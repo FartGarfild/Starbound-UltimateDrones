@@ -57,6 +57,20 @@
   },
   {
     "op": "add",
+    "path": "/defaultBlueprints/tier1/-",
+    "value": {
+      "item": "smartbuilderpack"
+    }
+  },
+  {
+    "op": "add",
+    "path": "/defaultBlueprints/tier1/-",
+    "value": {
+      "item": "smartbuildertool"
+    }
+  },
+  {
+    "op": "add",
     "path": "/genericScriptContexts/smartdrones_give",
     "value": "/scripts/smartdrone/playergive.lua"
   }
