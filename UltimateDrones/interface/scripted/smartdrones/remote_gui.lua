@@ -1,6 +1,7 @@
 -- Smart Drones: вікно пульта. Налаштування зберігаються в персонажі.
 local PROP = "smartdrones_settings"
-local FIELDS = { "flySpeed", "workRadius", "drillTime", "perLevel" }
+local FIELDS = { pack = { "flySpeed", "workRadius", "drillTime", "perLevel", "idleMinutes" },
+                 dock = { "flySpeed", "workRadius", "drillTime", "perLevel" } }
 local DOCKS = { "smartdronedock", "smartdronedock2", "smartdronedock3", "smartdronedock4",
                 "smartcombatdock", "smartcombatdock2", "smartcombatdock3", "smartcombatdock4" }
 
@@ -15,13 +16,14 @@ end
 local function fmt(field, v)
   if v == nil then return "^gray;файл" end
   if field == "drillTime" then return string.format("%.1f с", v) end
+  if field == "idleMinutes" then return v <= 0 and "^gray;вимк" or string.format("%d хв", math.floor(v + 0.5)) end
   return tostring(math.floor(v + 0.5))
 end
 
 local function refresh()
   widget.setText("hidePack", self.s.pack.hidden and "^orange;Дрони: сховані" or "Дрони: показані")
   for _, sec in ipairs({ "pack", "dock" }) do
-    for _, f in ipairs(FIELDS) do
+    for _, f in ipairs(FIELDS[sec]) do
       widget.setText("val_" .. sec .. "_" .. f, fmt(f, self.s[sec][f]))
     end
   end

@@ -14,7 +14,12 @@ local function log(fmt, ...)
 end
 
 local function buildHome(st, ignoreIds)
-  local t = SmartDroneSettings.applyOverrides(st.base, st.overrides, st.level, st.section)
+  local ov = st.overrides
+  if st.idleHidden then
+    ov = SmartDroneSettings.deepcopy(st.overrides or {})
+    ov.hidden = true                 -- гравець давно не рухається: дрони сховані в рюкзак
+  end
+  local t = SmartDroneSettings.applyOverrides(st.base, ov, st.level, st.section)
   local kinds = SmartDroneSettings.kinds(t, st.defaultType)
   -- станції: + логістичні дрони (не залежать від "дронів на рівень")
   local lg = SmartDroneSettings.all().logistics
@@ -211,7 +216,73 @@ function SmartDroneEntry.builderPack()
   return st
 end
 
+-- ---- сон дронів рюкзака, коли гравець довго не рухається ----
+local function idleConfig()
+  local c = SmartDroneSettings.all().idle
+  return type(c) == "table" and c or {}
+end
+
+local function setIdle(st, on)
+  if (st.idle or false) == on then return end
+  st.idle = on
+  log("%s: idle %s", st.key, on and "on" or "off")
+  if st.build then
+    st.tequilaTimer = 0                       -- таргани: одразу сказати сісти / встати
+  else
+    st.idleHidden = on                        -- решта дронів ховається в рюкзак
+    local ignore = st.home and st.home:dismissAll() or nil
+    st.home = buildHome(st, ignore)
+  end
+end
+
+function SmartDroneEntry.updateIdle(st, dt)
+  local c = idleConfig()
+  local minutes = st.idleMinutes
+  if minutes == nil then minutes = c.minutes or 10 end
+  local pos = mcontroller and mcontroller.position and mcontroller.position()
+  if not pos then return end
+  local moved = false
+  if not st.idleAnchor then
+    st.idleAnchor = pos
+  else
+    local d = world.distance(pos, st.idleAnchor)
+    if d[1] * d[1] + d[2] * d[2] > (c.moveTolerance or 1.0) ^ 2 then moved = true end
+  end
+  if c.wakeOnDamage ~= false and status and status.resource then
+    local ok, hp = pcall(status.resource, "health")
+    if ok and type(hp) == "number" then
+      if st.idleHp and hp < st.idleHp - 0.01 then moved = true end
+      st.idleHp = hp
+    end
+  end
+  if moved or minutes <= 0 then
+    st.idleAnchor = pos
+    st.idleTime = 0
+    setIdle(st, false)
+  else
+    st.idleTime = (st.idleTime or 0) + dt
+    local want = st.idleTime >= minutes * 60
+    -- поки є що будувати, таргани працюють (якщо не сказано інакше)
+    if want and st.build and not c.builderSleepWhileBuilding then
+      local s = st.build:status()
+      if s.active and (s.todo or 0) > 0 then want = false end
+    end
+    setIdle(st, want)
+  end
+  -- таргани: повторювати стан раз на секунду (нові таргани теж мають знати)
+  if st.build and st.home then
+    st.tequilaTimer = (st.tequilaTimer or 0) - dt
+    if st.tequilaTimer <= 0 then
+      st.tequilaTimer = 1.0
+      for id in pairs(st.home.drones or {}) do
+        world.sendEntityMessage(id, "smartDrone_tequila", st.idle and true or false)
+      end
+    end
+  end
+end
+
 function SmartDroneEntry.update(st, dt)
+  if st.mode == "owner" then SmartDroneEntry.updateIdle(st, dt) end
   st.home:update(dt)
   if st.build then st.build:update(dt) end
   if st.logistics then st.logistics:update(dt) end
@@ -235,6 +306,7 @@ function SmartDroneEntry.update(st, dt)
         SmartDroneEntry.setOverrides(st, r[st.section])
         if st.mode == "owner" then SmartDroneEntry.applyModules(st, r.modules, r.modulesKey) end
         if st.build then st.build:setJob(r.build) end
+        if st.mode == "owner" then st.idleMinutes = type(r.pack) == "table" and r.pack.idleMinutes or nil end
       end
     end
     st.promise = nil

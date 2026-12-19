@@ -1,7 +1,7 @@
 {
   "type": "smartbuilderdrone",
-  "shortdescription": "Дрон-будівельник",
-  "description": "Дрон, що будує фігури з блоків гравця.",
+  "shortdescription": "Тарган-будівельник",
+  "description": "Будує з твоїх блоків. Коли ти довго стоїш — сідає поруч і п’є текілу.",
   "categories": [
     "smartbuilderdrone"
   ],

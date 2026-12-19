@@ -51,6 +51,22 @@ check('рюкзаки й станції незалежні (радіус рюк�
 last=[m for m in G.SENT.values()][-3:]
 check(f'збереження надсилає станціям поруч: {[ (m["id"], m["msg"]) for m in last]}', {m['id'] for m in last}=={501,502,601} and all(m['msg']=='smartDrone_applySettings' and m['data']['workRadius']==350 for m in last))
 check('станціям іде лише розділ станцій (без швидкості рюкзака)', all(m['data']['flySpeed'] is None for m in last))
+click('inc_pack_idleMinutes'); check(f'сон без руху: старт 10 хв -> {prop("pack","idleMinutes")} / "{G.TEXT["val_pack_idleMinutes"]}"', prop('pack','idleMinutes')==10 and G.TEXT['val_pack_idleMinutes']=='10 хв')
+for _ in range(20): click('dec_pack_idleMinutes')
+check(f'сон: мінімум 0 = вимкнено -> "{G.TEXT["val_pack_idleMinutes"]}"', prop('pack','idleMinutes')==0 and 'вимк' in G.TEXT['val_pack_idleMinutes'])
+check('у станцій рядка сну нема', 'val_dock_idleMinutes' not in pane['gui'])
+click('rst_pack_idleMinutes')
+# віджети пульта не перекриваються й не виходять за вікно
+def rect(w):
+    if 'position' not in w: return None
+    x,y=w['position']
+    if w['type']=='button':
+        img=w['base'].split('/')[-1]; sz={'wide.png':(80,13),'mid.png':(68,13),'minus.png':(11,11),'plus.png':(11,11),'reset.png':(11,11)}.get(img,(14,14)); return (x,y,x+sz[0],y+sz[1])
+    if w['type']=='label': return (x,y,x+max(1,len(str(w.get('value','')))*3),y+7)
+    return None
+rr={n:rect(w) for n,w in pane['gui'].items() if rect(w) and n not in ('title','note','note2','status','hdr_pack','hdr_dock')}
+over=[(a,b) for a in rr for b in rr if a<b and not (rr[a][2]<=rr[b][0] or rr[b][2]<=rr[a][0] or rr[a][3]<=rr[b][1] or rr[b][3]<=rr[a][1])]
+check(f'пульт: віджети не перекриваються {over[:4]}', not over)
 click('rst_pack_flySpeed'); check('скидання одного параметра -> "файл"', prop('pack','flySpeed') is None and 'файл' in G.TEXT['val_pack_flySpeed'])
 check('інші параметри після скидання одного не змінились', prop('pack','drillTime')==0.2 and prop('dock','workRadius')==350)
 G.init(); check('повторне відкриття вікна читає збережене з персонажа', G.TEXT['val_dock_workRadius']=='350' and G.TEXT['val_pack_drillTime']=='0.2 с')

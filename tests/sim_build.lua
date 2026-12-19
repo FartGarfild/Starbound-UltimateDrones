@@ -93,9 +93,11 @@ local function makeEnv(e, params)
   env.entity = { id = function() return e.id end, position = function() return { e.pos[1], e.pos[2] } end }
   env.mcontroller = { position = function() return { e.pos[1], e.pos[2] } end,
     controlApproachVelocity = function(v, f) e.ctrl = v; e.force = f end,
-    velocity = function() return e.vel and { e.vel[1], e.vel[2] } or { 0, 0 } end }
+    velocity = function() return e.vel and { e.vel[1], e.vel[2] } or { 0, 0 } end,
+    controlFace = function(d) e.face = d end }
+  env.animator = { setAnimationState = function(tp, s) e.anim = s end }
   env.monster = { setDamageTeam = function() end, setAggressive = function() end, setDamageOnTouch = function() end }
-  env.status = { setResource = function() end, setPersistentEffects = function() end, clearPersistentEffects = function() end }
+  env.status = { resource = function() return PLAYER_HP or 100 end, setResource = function() end, setPersistentEffects = function() end, clearPersistentEffects = function() end }
   env.message = { setHandler = function(n, f) e.handlers = e.handlers or {}; e.handlers[n] = f end }
   return env
 end
@@ -213,6 +215,49 @@ elseif SCENARIO == "big" then
   run(SECONDS)
   local s = status()
   R.done = s.done; R.placed = s.placed; R.total = s.total
+elseif SCENARIO == "tequila" then
+  -- гравець стоїть: через 1 хв таргани сідають на землю й п'ють; пішов — летять за ним
+  PROPS.smartdrones_settings = { pack = { idleMinutes = 1 } }
+  INV.cobblestonematerial = 100
+  -- спершу є робота: поки будують, не сідають
+  PROPS.smartdrones_build = job({ a = { 130, 100 }, b = { 135, 100 }, shape = "fill", layers = "fg", fgItem = "cobblestonematerial", active = true, id = 1 })
+  local function snap()
+    local out = {}
+    for _, d in ipairs(drones) do if entities[d.id] then
+      out[#out + 1] = { anim = d.anim, x = d.pos[1], y = d.pos[2], vx = d.vel[1], vy = d.vel[2], face = d.face }
+    end end
+    return out
+  end
+  run(20)
+  R.builtFirst = count("foreground", 130, 100, 135, 100, "cobblestone")
+  run(45)
+  local s1 = snap()
+  local seated, onGround, still, facing = 0, 0, 0, 0
+  for _, d in ipairs(s1) do
+    if d.anim == "tequila" then seated = seated + 1 end
+    if math.abs(d.y - (GROUND + 1 + 0.95)) < 0.4 then onGround = onGround + 1 end
+    if math.abs(d.vx) + math.abs(d.vy) < 0.3 then still = still + 1 end
+    if (player.pos[1] - d.x) * (d.face or 0) > 0 then facing = facing + 1 end
+  end
+  local xs = {}
+  for _, d in ipairs(s1) do xs[#xs + 1] = string.format("%.1f", d.x) end
+  R.n = #s1; R.seated = seated; R.onGround = onGround; R.still = still; R.facing = facing; R.seatsX = table.concat(xs, " ")
+  player.pos = { 170, GROUND + 2.5 }
+  run(5)
+  local s2 = snap()
+  local flying, near = 0, 0
+  for _, d in ipairs(s2) do
+    if d.anim == "idle" then flying = flying + 1 end
+    if math.abs(d.x - 170) < 6 then near = near + 1 end
+  end
+  R.flyingAfterMove = flying; R.nearAfterMove = near
+  -- нове завдання під час «текіли»: гравець стоїть, але є робота — встають і будують
+  run(65)
+  R.seatedAgain = 0
+  for _, d in ipairs(snap()) do if d.anim == "tequila" then R.seatedAgain = R.seatedAgain + 1 end end
+  PROPS.smartdrones_build = job({ a = { 165, 100 }, b = { 175, 100 }, shape = "fill", layers = "fg", fgItem = "cobblestonematerial", active = true, id = 2 })
+  run(25)
+  R.builtSecond = count("foreground", 165, 100, 175, 100, "cobblestone")
 elseif SCENARIO == "layers" then
   -- спершу лише передній (стіни), потім окремо задній план
   INV.cobblestonematerial = 200; INV.fubrick = 200

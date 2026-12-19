@@ -133,6 +133,17 @@ def b_big():
     # 2 дрони x 2 види блоків: по одному походу на вид, без зайвих польотів
     return (r['done'] and r['placed'] == 496 and r['TAKES'] <= 4 and r['inventoryAfterUnequip'] == 'cobblestonematerial=1904 fubrick=1600'), r
 case('Будівництво: великі стаки — мінімум польотів до рюкзака', b_big)
+I = load('idletest.py')
+def idle_combo():
+    r = I['combo_idle']()
+    return r.get('idle') == 'asleep2=0 asleep=0 awake=4 hurt=4 woke=4' and r['dupes'] == 0 and r['minedInRadius'] == r['oresInRadius'], r
+case('Сон рюкзака: комбо-дрони ховаються через 1 хв без руху, прокидаються від руху й шкоди', idle_combo)
+def idle_tequila():
+    r, errs = runbuild('tequila', 0)
+    return (r['builtFirst'] == 6 and r['n'] == 4 and r['seated'] == 4 and r['onGround'] == 4 and r['still'] == 4 and r['facing'] == 4
+            and r['flyingAfterMove'] == 4 and r['nearAfterMove'] == 4 and r['seatedAgain'] == 4 and r['builtSecond'] == 9
+            and r['dronesAfterUnequip'] == 0 and conserved(r, 100) and not errs), r
+case('Таргани: поки є робота — будують; без руху сідають на землю біля гравця й п’ють текілу; пішов — летять за ним', idle_tequila)
 for script, name in [('guitest.py', 'Вікно пульта (кліки, межі, збереження)'), ('modtest.py', 'Вікно модулів (слоти, обмін, рівні)'), ('buildguitest.py', 'Вікно «Будівництво» та інструмент будівника')]:
     def run(script=script):
         out = subprocess.run([sys.executable, script], capture_output=True, text=True).stdout

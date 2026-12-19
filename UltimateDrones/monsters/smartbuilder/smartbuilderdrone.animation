@@ -7,7 +7,12 @@
         "states": {
           "idle": {
             "frames": 2,
-            "cycle": 0.3,
+            "cycle": 0.12,
+            "mode": "loop"
+          },
+          "tequila": {
+            "frames": 8,
+            "cycle": 4.8,
             "mode": "loop"
           }
         }
@@ -25,6 +30,11 @@
               "properties": {
                 "image": "/monsters/smartbuilder/builderdrone.png:idle.<frame>"
               }
+            },
+            "tequila": {
+              "properties": {
+                "image": "/monsters/smartbuilder/builderdrone.png:tequila.<frame>"
+              }
             }
           }
         }
@@ -33,7 +43,7 @@
   },
   "lights": {
     "glow": {
-      "active": true,
+      "active": false,
       "position": [
         0,
         0

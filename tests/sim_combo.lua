@@ -129,7 +129,7 @@ local function makeEnv(e, params)
     controlApproachVelocity = function(v, f) e.ctrl = v; e.force = f end,
     velocity = function() return e.vel and { e.vel[1], e.vel[2] } or { 0, 0 } end }
   env.monster = { setDamageTeam = function() end, setAggressive = function() end, setDamageOnTouch = function() end }
-  env.status = { setResource = function(n, v) end }
+  env.status = { setResource = function(n, v) end, resource = function(n) return PLAYER_HP or 100 end }
   env.effect = { addStatModifierGroup = function(g) STAT_GROUPS = STAT_GROUPS or {}; STAT_GROUPS[#STAT_GROUPS + 1] = g; ADDED_STATS = (ADDED_STATS or 0) + #g; LAST_GROUP = g; return #STAT_GROUPS end, removeStatModifierGroup = function(id) STAT_GROUPS[id] = nil; REMOVED_GROUPS = (REMOVED_GROUPS or 0) + 1 end }
   env.message = { setHandler = function(n, f) e.handlers = e.handlers or {}; e.handlers[n] = f end }
   return env
@@ -227,6 +227,16 @@ for tick = 1, SECONDS * 60 do
     end
   end
   if alive > maxAlive then maxAlive = alive end
+  -- події для перевірки сну: рух гравця, шкода, запис кількості дронів
+  if IDLE_EVENTS then
+    for _, ev in ipairs(IDLE_EVENTS) do
+      if ev.at == tick then
+        if ev.move then home.pos[1] = home.pos[1] + ev.move end
+        if ev.hurt then PLAYER_HP = (PLAYER_HP or 100) - ev.hurt end
+        if ev.trace then IDLE_TRACE = IDLE_TRACE or {}; IDLE_TRACE[ev.trace] = alive end
+      end
+    end
+  end
 end
 
 local types = {}
@@ -272,4 +282,9 @@ for tick = 1, 60 * 6 do
 end
 local left = 0; for _, d in ipairs(drones) do if entities[d.id] then left = left + 1 end end
 R.aliveAfterHomeGone = left
+if IDLE_TRACE then
+  local parts = {}
+  for k2, v in pairs(IDLE_TRACE) do parts[#parts + 1] = k2 .. "=" .. v end
+  table.sort(parts); R.idle = table.concat(parts, " ")
+end
 return R

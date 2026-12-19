@@ -1,7 +1,8 @@
 -- Smart Drones: дрон-будівельник рюкзака.
 -- Бере в рюкзака тайл (смартфон гравця тримає завдання), бере блоки з інвентаря гравця,
 -- летить і ставить. Нічого не ламає: зайнятий тайл просто пропускається.
--- Стани: idle -> requesting -> (fetch) -> place -> idle; returning (віддати залишок блоків)
+-- Стани: idle -> requesting -> (fetch) -> place -> idle; returning (віддати залишок блоків);
+-- tequila — гравець довго не рухається: сісти на землю поруч і пити текілу (окрема анімація)
 
 local DEFAULTS = {
   flySpeed = 20,
@@ -49,6 +50,8 @@ function init()
 
   if message and message.setHandler then
     message.setHandler("smartDrone_dismiss", function() smartDrone_dismiss() end)
+    -- гравець давно стоїть: сісти поруч і випити текіли
+    message.setHandler("smartDrone_tequila", function(_, _, on) self.tequilaWanted = on and true or false end)
   end
   pcall(monster.setDamageTeam, { type = "ghostly", team = 0 })
   pcall(monster.setAggressive, false)
@@ -119,6 +122,43 @@ function M.hover(s, dt)
   M.flyTo(s, { hp[1] + math.cos(a) * 2.5, hp[2] + 3 + math.sin(a) * 0.8 })
 end
 
+
+function M.anim(s, state)
+  if s.animState ~= state then
+    s.animState = state
+    pcall(animator.setAnimationState, "body", state)
+  end
+end
+
+function M.face(dir)
+  if dir and dir ~= 0 then pcall(mcontroller.controlFace, dir > 0 and 1 or -1) end
+end
+
+local function solid(x, y)
+  local m = world.material({ x + 0.5, y + 0.5 }, "foreground")
+  return m ~= nil and m ~= false
+end
+
+-- місце на землі біля гравця: кожен тарган своє, ліворуч/праворуч
+local SEAT_OFFSETS = { 2, -2, 3, -3, 4, -4, 5, -5, 6, -6, 7, -7 }
+local FEET = 0.95          -- від центру спрайта (24x24) до лап, у тайлах
+function M.seat(s)
+  local hp = M.homePos(s)
+  local n = #SEAT_OFFSETS
+  local tries = {}
+  local first = (entity.id() or 0) % n
+  for i = 0, n - 1 do tries[#tries + 1] = SEAT_OFFSETS[(first + i) % n + 1] end
+  for _, off in ipairs(tries) do
+    local x = math.floor(hp[1] + off)
+    for y = math.floor(hp[2]) + 1, math.floor(hp[2]) - 8, -1 do
+      if solid(x, y) and not solid(x, y + 1) and not solid(x, y + 2) then
+        return { x + 0.5, y + 1 + FEET }
+      end
+    end
+  end
+  return { hp[1] + tries[1], hp[2] }      -- землі нема: просто зависнути поруч
+end
+
 function M.report(s, result)
   if s.tile and s.homeId and world.entityExists(s.homeId) then
     world.sendEntityMessage(s.homeId, "smartDrone_buildReport", entity.id(),
@@ -164,6 +204,36 @@ function update(dt)
   M.keepLoaded(s, dt)
   s.jobTimer = s.jobTimer - dt
   s.placeTimer = s.placeTimer - dt
+
+  -- текіла: лише з вільного стану (недороблене не кидаємо)
+  if s.tequilaWanted and (s.state == "idle" or s.state == "requesting" or s.state == "returning") then
+    s.reqPromise = nil
+    s.state = "tequila"
+    s.seatPos = M.seat(s)
+  end
+
+  if s.state == "tequila" then
+    if not s.tequilaWanted then
+      s.state = "idle"
+      s.seatPos = nil
+      M.anim(s, "idle")
+      return
+    end
+    local d = M.flyTo(s, s.seatPos)
+    if d <= 0.35 then
+      mcontroller.controlApproachVelocity({ 0, 0 }, s.cfg.flyForce * 4)
+      M.anim(s, "tequila")
+      local hp = M.homePos(s)
+      M.face(world.distance(hp, mcontroller.position())[1])
+    else
+      M.anim(s, "idle")
+      M.face(world.distance(s.seatPos, mcontroller.position())[1])
+    end
+    return
+  end
+  M.anim(s, "idle")
+  local v = mcontroller.velocity and mcontroller.velocity()
+  if v and math.abs(v[1]) > 0.5 then M.face(v[1]) end
 
   if s.state == "idle" then
     M.hover(s, dt)

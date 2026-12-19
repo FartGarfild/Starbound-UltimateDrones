@@ -1,7 +1,26 @@
 {
   "frameGrid": {
-    "size": [ 16, 16 ],
-    "dimensions": [ 2, 1 ],
-    "names": [ [ "idle.1", "idle.2" ] ]
+    "size": [
+      24,
+      24
+    ],
+    "dimensions": [
+      10,
+      1
+    ],
+    "names": [
+      [
+        "idle.1",
+        "idle.2",
+        "tequila.1",
+        "tequila.2",
+        "tequila.3",
+        "tequila.4",
+        "tequila.5",
+        "tequila.6",
+        "tequila.7",
+        "tequila.8"
+      ]
+    ]
   }
 }
