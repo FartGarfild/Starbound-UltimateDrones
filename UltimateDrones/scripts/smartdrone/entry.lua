@@ -183,8 +183,10 @@ function SmartDroneEntry.builderPack()
       return n
     end,
     carriedBy = function(item)
-      for _, c in pairs(st.carrying) do
-        if c == item then return true end
+      for _, list in pairs(st.carrying) do
+        for _, c in pairs(type(list) == "table" and list or {}) do
+          if c == item then return true end
+        end
       end
       return false
     end

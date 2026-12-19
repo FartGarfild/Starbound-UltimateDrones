@@ -69,7 +69,13 @@ local function occupied(t)
 end
 
 -- тайл для дрона: найближчий доступний; спершу той самий блок, що дрон уже несе
-function SmartDroneBuild:request(droneId, dronePos, carriedItem)
+function SmartDroneBuild:request(droneId, dronePos, carriedItems)
+  local carrying = {}
+  if type(carriedItems) == "table" then
+    for _, n in pairs(carriedItems) do carrying[n] = true end
+  elseif type(carriedItems) == "string" then
+    carrying[carriedItems] = true
+  end
   if not self.job then return nil end
   local home = self.getPos()
   local radius = self.getRadius()
@@ -90,7 +96,8 @@ function SmartDroneBuild:request(droneId, dronePos, carriedItem)
           else
             local d = world.distance(c, dronePos)
             local score = d[1] * d[1] + d[2] * d[2] + t.y * 4 + (t.layer == "background" and 0 or 2000)
-            if carriedItem and t.item ~= carriedItem then score = score + 1e6 end
+            -- спершу тайли з блоками, які дрон уже несе (менше польотів до гравця)
+            if next(carrying) and not carrying[t.item] then score = score + 1e6 end
             if not bestScore or score < bestScore then best, bestScore = t, score end
           end
         end
@@ -102,7 +109,7 @@ function SmartDroneBuild:request(droneId, dronePos, carriedItem)
   if not mat then
     best.state = "failed"
     best.reason = "notblock"
-    return self:request(droneId, dronePos, carriedItem)
+    return self:request(droneId, dronePos, carriedItems)
   end
   best.claim = droneId
   best.claimAt = self.t

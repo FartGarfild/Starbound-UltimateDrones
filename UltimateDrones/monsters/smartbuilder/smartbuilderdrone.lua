@@ -12,7 +12,7 @@ local DEFAULTS = {
   jobInterval = 0.4,
   placeInterval = 0.3,
   placeRange = 2.5,
-  blockBatch = 50,
+  blockBatch = 1000,
   giveRange = 3.0,
   taskTimeout = 30,
   idleReturn = 4
@@ -34,7 +34,7 @@ function init()
   self.kind = config.getParameter("droneKind", 1)
   self.state = "idle"
   self.tile = nil
-  self.carried = nil          -- { name, count }
+  self.carried = nil          -- { [назва блока] = кількість } — може нести кілька видів одразу
   self.jobTimer = 0
   self.placeTimer = 0
   self.taskTime = 0
@@ -127,13 +127,25 @@ function M.report(s, result)
   s.tile = nil
 end
 
+function M.carriedNames(s)
+  local out = {}
+  for name, n in pairs(s.carried or {}) do
+    if n > 0 then out[#out + 1] = name end
+  end
+  return out
+end
+
 -- віддати залишок блоків гравцю
 function M.giveBack(s)
-  if s.carried and s.carried.count > 0 then
+  local items = {}
+  for name, n in pairs(s.carried or {}) do
+    if n > 0 then items[#items + 1] = { name = name, count = n } end
+  end
+  if #items > 0 then
     if s.homeId and world.entityExists(s.homeId) then
-      world.sendEntityMessage(s.homeId, "smartDrone_give", { { name = s.carried.name, count = s.carried.count } })
+      world.sendEntityMessage(s.homeId, "smartDrone_give", items)
     else
-      world.spawnItem({ name = s.carried.name, count = s.carried.count }, mcontroller.position())
+      for _, it in ipairs(items) do world.spawnItem(it, mcontroller.position()) end
     end
   end
   s.carried = nil
@@ -160,7 +172,7 @@ function update(dt)
     elseif s.jobTimer <= 0 and s.homeId and world.entityExists(s.homeId) then
       s.jobTimer = s.cfg.jobInterval
       s.reqPromise = world.sendEntityMessage(s.homeId, "smartDrone_buildRequest", entity.id(),
-        mcontroller.position(), s.carried and s.carried.name or nil)
+        mcontroller.position(), M.carriedNames(s))
       s.state = "requesting"
     end
 
@@ -176,7 +188,7 @@ function update(dt)
         s.tile = t
         s.noWork = 0
         s.taskTime = 0
-        if s.carried and s.carried.name == t.item and s.carried.count > 0 then
+        if s.carried and (s.carried[t.item] or 0) > 0 then
           s.state = "place"
         else
           s.state = "fetch"
@@ -195,14 +207,14 @@ function update(dt)
       M.report(s, "fail")
       s.state = "idle"
     elseif not s.takePromise and d <= s.cfg.giveRange then
-      M.giveBack(s)
       s.takePromise = world.sendEntityMessage(s.homeId, "smartDrone_takeBlocks", s.tile.item,
         math.min(s.cfg.blockBatch, s.tile.take or s.cfg.blockBatch))
     elseif s.takePromise and s.takePromise:finished() then
       local n = s.takePromise:succeeded() and tonumber(s.takePromise:result()) or 0
       s.takePromise = nil
       if n and n > 0 then
-        s.carried = { name = s.tile.item, count = n }
+        s.carried = s.carried or {}
+        s.carried[s.tile.item] = (s.carried[s.tile.item] or 0) + n
         s.state = "place"
       else
         M.report(s, "noBlocks")
@@ -220,13 +232,18 @@ function update(dt)
       s.state = "idle"
     elseif d <= s.cfg.placeRange and s.placeTimer <= 0 then
       s.placeTimer = s.cfg.placeInterval
-      if occupied(center, t.layer) then
+      if not (s.carried and (s.carried[t.item] or 0) > 0) then
+        s.state = "fetch"
+        s.taskTime = 0
+        return
+      elseif occupied(center, t.layer) then
         M.report(s, "exists")
       else
         local ok, placed = pcall(world.placeMaterial, { t.x, t.y }, t.layer, t.material, nil, false)
         if ok and placed then
-          s.carried.count = s.carried.count - 1
-          if s.carried.count <= 0 then s.carried = nil end
+          s.carried[t.item] = (s.carried[t.item] or 0) - 1
+          if s.carried[t.item] <= 0 then s.carried[t.item] = nil end
+          if next(s.carried) == nil then s.carried = nil end
           M.report(s, "ok")
         else
           M.report(s, "fail")
@@ -258,8 +275,8 @@ function shouldDie()
 end
 
 function die()
-  if self.carried then
-    world.spawnItem({ name = self.carried.name, count = self.carried.count }, mcontroller.position())
-    self.carried = nil
+  for name, n in pairs(self.carried or {}) do
+    if n > 0 then world.spawnItem({ name = name, count = n }, mcontroller.position()) end
   end
+  self.carried = nil
 end

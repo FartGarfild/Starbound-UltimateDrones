@@ -120,13 +120,14 @@ player = newEntity({ kind = "player", pos = { 150, GROUND + 2.5 } })
 INV = {}
 PROPS = {}
 local penv = makeEnv(player, {})
+TAKES = 0
 penv.player = {
   getProperty = function(n) return PROPS[n] end,
   setProperty = function(n, v) PROPS[n] = v end,
   equippedItem = function(slot) if slot == "back" then return { name = TIER, parameters = {} } end end,
   giveItem = function(it) INV[it.name] = (INV[it.name] or 0) + (it.count or 1) end,
   hasCountOfItem = function(it) return INV[it.name] or 0 end,
-  consumeItem = function(it) local n = INV[it.name] or 0
+  consumeItem = function(it) TAKES = TAKES + 1; local n = INV[it.name] or 0
     if n >= (it.count or 1) then INV[it.name] = n - (it.count or 1); return it end return nil end,
 }
 loadInto("/scripts/smartdrone/playergive.lua", penv)
@@ -205,6 +206,13 @@ elseif SCENARIO == "far" then
   run(30)
   s = status()
   R.far2 = s.far; R.placed2 = count("foreground", 300, 100, 309, 100, "cobblestone"); R.done = s.done
+elseif SCENARIO == "big" then
+  INV.cobblestonematerial = 2000; INV.fubrick = 2000
+  PROPS.smartdrones_build = { a = { 120, 100 }, b = { 159, 109 }, shape = "room", layers = "both", fgItem = "cobblestonematerial", bgItem = "fubrick", door = false, active = true, id = 1 }
+  player.pos = { 140, 112 }
+  run(SECONDS)
+  local s = status()
+  R.done = s.done; R.placed = s.placed; R.total = s.total
 elseif SCENARIO == "layers" then
   -- спершу лише передній (стіни), потім окремо задній план
   INV.cobblestonematerial = 200; INV.fubrick = 200
@@ -268,12 +276,12 @@ end
 -- закон збереження блоків: інвентар + поставлене + у дронах + на землі = початкове
 local carried, ground = {}, {}
 for _, e in pairs(entities) do
-  if e.kind == "monster" and e.env.self.carried then local c = e.env.self.carried; carried[c.name] = (carried[c.name] or 0) + c.count end
+  if e.kind == "monster" and e.env.self.carried then for n, c in pairs(e.env.self.carried) do carried[n] = (carried[n] or 0) + c end end
   if e.kind == "itemdrop" then ground[e.item.name] = (ground[e.item.name] or 0) + e.item.count end
 end
 local function fmt(t) local kk = {}; for n, c in pairs(t) do kk[#kk + 1] = n .. "=" .. c end; table.sort(kk); return table.concat(kk, " ") end
 R.carried = fmt(carried); R.ground = fmt(ground); R.inventory = fmt(INV)
-R.PLACED = PLACED; R.PLACE_FAILS = PLACE_FAILS; R.WRONG_LAYER = WRONG_LAYER
+R.TAKES = TAKES; R.PLACED = PLACED; R.PLACE_FAILS = PLACE_FAILS; R.WRONG_LAYER = WRONG_LAYER
 local alive = 0; for _, d in ipairs(drones) do if entities[d.id] then alive = alive + 1 end end
 R.drones = alive
 -- зняли рюкзак: дрони зникають, блоки повертаються

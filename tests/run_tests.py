@@ -128,6 +128,11 @@ def b_tiers():
         r, errs = runbuild('room', 60, tier); out[tier] = (r['done'], r['drones'], errs)
     return all(v[0] and not v[2] for v in out.values()) and [v[1] for v in out.values()] == [2, 6, 8], out
 case('Будівельні рюкзаки I, III, IV', b_tiers)
+def b_big():
+    r, errs = runbuild('big', 240, 'smartbuilderpack')
+    # 2 дрони x 2 види блоків: по одному походу на вид, без зайвих польотів
+    return (r['done'] and r['placed'] == 496 and r['TAKES'] <= 4 and r['inventoryAfterUnequip'] == 'cobblestonematerial=1904 fubrick=1600'), r
+case('Будівництво: великі стаки — мінімум польотів до рюкзака', b_big)
 for script, name in [('guitest.py', 'Вікно пульта (кліки, межі, збереження)'), ('modtest.py', 'Вікно модулів (слоти, обмін, рівні)'), ('buildguitest.py', 'Вікно «Будівництво» та інструмент будівника')]:
     def run(script=script):
         out = subprocess.run([sys.executable, script], capture_output=True, text=True).stdout
