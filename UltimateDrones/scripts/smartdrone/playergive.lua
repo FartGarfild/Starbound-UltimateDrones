@@ -26,9 +26,9 @@ local function moduleEffects()
   for i = 1, extraSlots(PACKS[b.name]) do
     local m = mods[tostring(i)]
     if type(m) == "table" and m.name then
-      local aug = m.parameters and m.parameters.augment
+      local aug = type(m.parameters) == "table" and m.parameters.augment or nil
       if not aug then
-        local ok, c = pcall(root.itemConfig, m)
+        local ok, c = pcall(root.itemConfig, m.name)
         aug = ok and c and c.config and c.config.augment
       end
       if type(aug) == "table" and aug.type == "back" then
