@@ -101,6 +101,7 @@ TG.update(0.2, None, False)
 n = len(list(TG.LINES.values()))
 check(f'інструмент малює контур: приціл + 2 кути + прямокутник = 16 ліній ({n})', n == 16)
 TG.activate('primary', True)
+check('інструмент дворучний — інакше ПКМ іде в другу руку', json.load(open(R + '/items/active/smartbuildertool/smartbuildertool.activeitem'))['twoHanded'] is True)
 check('Shift+ЛКМ відкриває вікно будівництва', 'build.config' in str(TG.INTERACT))
 check('скрипт контуру існує й підключений до інструмента',
       os.path.exists(R + '/items/active/smartbuildertool/outline.lua')

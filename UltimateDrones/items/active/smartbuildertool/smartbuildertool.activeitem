@@ -7,7 +7,7 @@
   "description": "Інструмент будівника. ЛКМ — кут 1, ПКМ — кут 2 (контур видно, поки інструмент у руці). Shift+ЛКМ — вікно «Будівництво» (те саме, що в пульті). Будують дрони з рюкзака-будівельника.",
   "shortdescription": "Інструмент будівника",
   "tooltipKind": "base",
-  "twoHanded": false,
+  "twoHanded": true,
   "inventoryIcon": "smartbuildertoolicon.png",
   "animation": "smartbuildertool.animation",
   "animationParts": {
