@@ -8,7 +8,7 @@
   "price": 500,
   "printable": false,
   "race": "generic",
-  "description": "Бойовий док на 2 дронів. Дрони атакують агресивних монстрів у радіусі 300 тайлів. Дроп і пікселі з убитих монстрів складаються сюди.",
+  "description": "Док на 2 бойових дронів, радіус 300. Здобич і пікселі — у сховище.",
   "shortdescription": "Бойовий док дронів I",
   "learnBlueprintsOnPickup": [
     "smartcombatdock2"

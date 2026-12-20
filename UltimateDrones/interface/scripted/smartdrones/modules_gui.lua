@@ -37,6 +37,35 @@ local function back()
   return nil
 end
 
+
+-- ---- модуль 1: рідний слот аугменту на самому рюкзаку (parameters.currentAugment) ----
+local augmentMap
+local function augmentItemFor(aug)
+  if type(aug) ~= "table" then return nil end
+  if augmentMap == nil then
+    -- таблиця «назва аугменту -> предмет» з витягувача аугментів Frackin Universe
+    local ok, m = pcall(root.assetJson, "/objects/augmentextractor/aex.object:augmentMap")
+    augmentMap = (ok and type(m) == "table") and m or {}
+  end
+  local name = augmentMap[aug.name]
+  if name and pcall(root.itemConfig, name) then return { name = name, count = 1 } end
+  -- невідомий аугмент: показати його власну іконку й назву на предметі-носії
+  for _, carrier in ipairs({ "thornsaugment", "nofallaugment", "extraspringaugment" }) do
+    if pcall(root.itemConfig, carrier) then
+      return { name = carrier, count = 1, parameters = {
+        shortdescription = aug.displayName or aug.name or "Аугмент",
+        inventoryIcon = aug.displayIcon, augment = aug } }
+    end
+  end
+  return nil
+end
+
+local function nativeAugment(b)
+  local a = b and b.parameters and b.parameters.currentAugment
+  if type(a) == "table" and a.name then return a end
+  return nil
+end
+
 local function refresh()
   local b = back()
   self.allowed = 0
@@ -45,10 +74,18 @@ local function refresh()
     local lv = PACKS[b.name]
     self.allowed = tonumber((self.extra or {})[tostring(lv)]) or (lv - 1)
     mods = SmartDroneModStore.get(b)
-    status(string.format("Рюкзак рівня %d: додаткових модулів %d", lv, self.allowed))
+    local native = nativeAugment(b)
+    local nm = native and (native.displayName or native.name) or "порожньо"
+    nm = tostring(nm):gsub("%^[^;]*;", "")
+    if utf8 and utf8.len(nm) and utf8.len(nm) > 18 then nm = nm:sub(1, utf8.offset(nm, 18) - 1) .. "…" end
+    status(string.format("Рівень %d · модуль 1: %s", lv, nm))
   else
     status("^orange;Вдягни рюкзак дронів")
   end
+  local native = nativeAugment(b)
+  widget.setItemSlotItem("slot0", native and augmentItemFor(native) or nil)
+  widget.setText("lbl0", native and ("^#7fd9ff;" .. "Модуль 1") or "^gray;Модуль 1")
+  self.nativeName = native and (native.displayName or native.name) or nil
   for i = 1, SLOTS do
     local it = mods[i]
     widget.setItemSlotItem("slot" .. i, it)
@@ -73,9 +110,11 @@ function init()
 end
 
 function update(dt)
+  verifyNative(dt)
   -- рюкзак могли зняти/замінити, поки вікно відкрите
   local b = player.equippedItem("back")
-  local name = b and b.name or ""
+  local native = nativeAugment(b)
+  local name = (b and b.name or "") .. "|" .. (native and native.name or "")
   if name ~= self.lastBack then
     self.lastBack = name
     refresh()
@@ -114,6 +153,47 @@ function onSlot(name)
   end
   widget.setItemSlotItem(name, put)
   refresh()
+end
+
+-- модуль 1 (рідний): поставити — як звичайно, перетягнувши аугмент на рюкзак в інвентарі;
+-- тут можна подивитися, що стоїть, і зняти його
+function onNative()
+  local b = back()
+  if not b then status("^orange;Вдягни рюкзак дронів") return end
+  local native = nativeAugment(b)
+  if player.swapSlotItem() then
+    status("^gray;Модуль 1 ставиться як звичайний аугмент: перетягни його на рюкзак")
+    return
+  end
+  if not native then return end
+  local item = augmentItemFor(native)
+  if not item then status("^red;Не знаю, у який предмет повернути цей модуль") return end
+  local nb = copy(b)
+  nb.parameters = copy(b.parameters or {})
+  nb.parameters.currentAugment = nil
+  if next(nb.parameters) == nil then nb.parameters = nil end   -- порожня таблиця стала б JSON-масивом
+  player.setEquippedItem("back", nb)
+  self.nativeCheck = { item = item, timer = 0.5, name = native.name }
+  status("^gray;Знімаю модуль 1...")
+end
+
+function verifyNative(dt)
+  local c = self.nativeCheck
+  if not c then return end
+  c.timer = c.timer - dt
+  if c.timer > 0 then return end
+  self.nativeCheck = nil
+  local still = nativeAugment(back())
+  if still and still.name == c.name then
+    -- гра не дала змінити рюкзак: нічого не видаємо, щоб не задвоїти модуль
+    if sb and sb.logWarn then sb.logWarn("[SmartDrones] native augment %s not removed", tostring(c.name)) end
+    refresh()
+    status("^orange;Не вийшло зняти. Скористайся витягувачем аугментів (FU)")
+  else
+    player.giveItem(c.item)
+    refresh()
+    status("^green;Модуль 1 знято — він в інвентарі")
+  end
 end
 
 function close()

@@ -9,7 +9,7 @@
   "price": 800,
   "printable": false,
   "race": "generic",
-  "description": "Док для 4 шахтарських дронів. Дрони шукають руду в радіусі 600 тайлів і складають видобуток сюди.",
+  "description": "Док на 4 дронів-шахтарів, радіус 600. Видобуток — у сховище.",
   "shortdescription": "Док шахтарських дронів II",
   "learnBlueprintsOnPickup": [
     "smartdronedock3"

@@ -26,7 +26,7 @@ AUG = {
 }
 BACK = { name = "smartdronepack3", count = 1, parameters = {} }
 SWAP = nil
-root = { assetJson = function() return ASSET end,
+root = { assetJson = function(p) if p and p:find("augmentMap") then return { extraspring = "extraspringaugment" } end return ASSET end,
   itemConfig = function(it) if badDescriptor(it) then error("bad descriptor") end
     local n = type(it) == "table" and it.name or it; return { config = { augment = AUG[n] } } end }
 widget = { setText = function(n, t) TEXT[n] = t end,
@@ -35,7 +35,7 @@ widget = { setText = function(n, t) TEXT[n] = t end,
 -- як показав лог гри: параметри рюкзака через setEquippedItem НЕ зберігаються
 PROPS, PROP_BROKEN, GIVEN = {}, false, {}
 player = { equippedItem = function(s) return tojson(BACK) end,
-  setEquippedItem = function(s, it) end,
+  setEquippedItem = function(s, it) if EQUIP_WORKS then BACK = tojson(it) end end,
   getProperty = function(k) return tojson(PROPS[k]) end,
   setProperty = function(k, v) if not PROP_BROKEN then PROPS[k] = tojson(v) end end,
   giveItem = function(it) GIVEN[#GIVEN + 1] = it end,
@@ -118,4 +118,27 @@ G.PROP_BROKEN=True
 G.SWAP=item('extragravityaugment'); G.onSlot('slot3')
 check(f'не зберіглося -> модуль лишився на курсорі {swap()}: {G.TEXT["status"]}', swap()==('extragravityaugment',1) and 'не зберігся' in G.TEXT['status'] and '3' not in mods())
 G.PROP_BROKEN=False
+
+# --- модуль 1: рідний слот аугменту на рюкзаку ---
+G.SWAP=None
+G.BACK=L.table_from({'name':'smartcombopack2','count':1,'parameters':{'currentAugment':{'type':'back','name':'extraspring','displayName':'Пружина','effects':['nofalldamage']}}}, recursive=True)
+G.update(0.1)
+check(f'модуль 1 видно у вікні: слот {G.SLOTS["slot0"].name if G.SLOTS["slot0"] else None}, статус «{G.TEXT["status"]}»',
+      G.SLOTS['slot0'] and G.SLOTS['slot0'].name=='extraspringaugment' and 'Пружина' in G.TEXT['status'] and len(G.TEXT['status'])<60)
+G.EQUIP_WORKS=False
+G.onNative('slot0')
+for _ in range(10): G.update(0.1)
+check(f'гра не дала змінити рюкзак -> модуль не задвоєно, підказка: «{G.TEXT["status"]}»', len(list(G.GIVEN.values()))==0 and 'витягувач' in G.TEXT['status'])
+G.EQUIP_WORKS=True
+G.onNative('slot0')
+for _ in range(10): G.update(0.1)
+given=[g.name for g in G.GIVEN.values()]
+check(f'модуль 1 знято -> в інвентарі {given}, на рюкзаку {G.BACK.parameters["currentAugment"] if G.BACK.parameters else None}, слот {G.SLOTS["slot0"]}',
+      given==['extraspringaugment'] and (G.BACK.parameters is None or G.BACK.parameters['currentAugment'] is None) and G.SLOTS['slot0'] is None)
+# невідомий аугмент (не з таблиці FU) показується власною назвою й іконкою
+G.BACK=L.table_from({'name':'smartdronepack2','count':1,'parameters':{'currentAugment':{'type':'back','name':'weirdaug','displayName':'Дивний','displayIcon':'/x.png'}}}, recursive=True)
+G.update(0.1)
+s0=G.SLOTS['slot0']
+check(f'невідомий аугмент: {s0.name if s0 else None} / {s0.parameters.shortdescription if s0 and s0.parameters else None}', s0 and s0.parameters and s0.parameters.shortdescription=='Дивний')
+G.EQUIP_WORKS=False
 print('\nУСЕ ГАРАЗД' if ok else '\nЄ ПОМИЛКИ')
