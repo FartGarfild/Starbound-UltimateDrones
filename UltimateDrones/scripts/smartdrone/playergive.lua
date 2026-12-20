@@ -75,3 +75,21 @@ function init()
     return 0
   end)
 end
+
+-- ефекти додаткових модулів знімаються тут, а не в ефекті рюкзака (там це вішає гру)
+local MODULES_CATEGORY = "smartdronemodules"
+local checkTimer, hadPack = 0, nil
+function update(dt)
+  checkTimer = checkTimer - (dt or 0)
+  if checkTimer > 0 then return end
+  checkTimer = 0.5
+  local b = player.equippedItem("back")
+  local has = (b and PACKS[b.name]) and true or false
+  if has ~= hadPack then
+    if not has and status and status.clearPersistentEffects then
+      pcall(status.clearPersistentEffects, MODULES_CATEGORY)
+    end
+    hadPack = has
+  end
+end
+

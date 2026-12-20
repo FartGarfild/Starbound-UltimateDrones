@@ -114,7 +114,13 @@ local function makeEnv(e, params)
   env.monster = { setDamageTeam = function() end, setAggressive = function() end, setDamageOnTouch = function() end }
   env.status = { setResource = function(n, v) end,
     setPersistentEffects = function(cat, eff) PERSIST = PERSIST or {}; PERSIST[cat] = eff; PERSIST_SETS = (PERSIST_SETS or 0) + 1 end,
-    clearPersistentEffects = function(cat) PERSIST = PERSIST or {}; PERSIST[cat] = nil; PERSIST_CLEARS = (PERSIST_CLEARS or 0) + 1 end }
+    clearPersistentEffects = function(cat) PERSIST = PERSIST or {}; PERSIST[cat] = nil; PERSIST_CLEARS = (PERSIST_CLEARS or 0) + 1
+      -- як у грі: зміна persistent-ефектів під час uninit рюкзака знову викликає uninit цього ефекту
+      if PACK_UNINITING then
+        RECURSION = (RECURSION or 0) + 1
+        if RECURSION < 50 then PACK_ENV.uninit() end
+      end
+    end }
   env.effect = { addStatModifierGroup = function(g) STAT_GROUPS = STAT_GROUPS or {}; STAT_GROUPS[#STAT_GROUPS + 1] = g; ADDED_STATS = (ADDED_STATS or 0) + #g; LAST_GROUP = g; return #STAT_GROUPS end, removeStatModifierGroup = function(id) STAT_GROUPS[id] = nil; REMOVED_GROUPS = (REMOVED_GROUPS or 0) + 1 end }
   env.message = { setHandler = function(n, f) e.handlers = e.handlers or {}; e.handlers[n] = f end }
   return env
@@ -152,10 +158,12 @@ else
       setProperty = function(k, v) PLAYER_PROPS = PLAYER_PROPS or {}; PLAYER_PROPS[k] = v end,
       equippedItem = function(slot) return EQUIPPED_BACK end }
     loadInto("/scripts/smartdrone/playergive.lua", genv)
+    GENV = genv
     local prev = current; current = home; genv.init(); current = prev
   end
 end
 call(home, "init")
+PACK_ENV = home.env
 
 local dt = 1 / 60
 local homeAcc = 0
@@ -193,6 +201,7 @@ for tick = 1, SECONDS * 60 do
   end
   if alive > maxAlive then maxAlive = alive end
   ALIVE_NOW = alive
+  if GENV and GENV.update and tick % 10 == 0 then local prev = current; current = home; GENV.update(10 / 60); current = prev end
   if BACK_CHANGE_AT and not BACK_CHANGED and tick / 60 >= BACK_CHANGE_AT then
     BACK_CHANGED = true; EFFECTS_BEFORE = PERSIST and PERSIST.smartdronemodules; EQUIPPED_BACK = NEW_BACK
   end
@@ -229,8 +238,11 @@ else
   R.oreInInventory = inv
 end
 -- зняття / злам дому
-if MODE == "dock" then call(home, "die") else call(home, "uninit") end
-entities[home.id] = nil
+if MODE == "dock" then call(home, "die") else
+  PACK_UNINITING = true; call(home, "uninit"); PACK_UNINITING = false
+  EQUIPPED_BACK = nil          -- рюкзак знято
+end
+if MODE ~= "dock" then HOME_KEEP = home else entities[home.id] = nil end
 for tick = 1, 60 * 6 do
   TICK = TICK + 1
   local keep = {}
@@ -241,9 +253,11 @@ for tick = 1, 60 * 6 do
   end
   PENDING = keep
   for _, d in ipairs(drones) do if entities[d.id] then call(d, "update", dt); if d.env.shouldDie() then call(d, "die"); entities[d.id] = nil end end end
+  if GENV and GENV.update and TICK % 10 == 0 then local prev = current; current = home; GENV.update(10 / 60); current = prev end
 end
 local left = 0; for _, d in ipairs(drones) do if entities[d.id] then left = left + 1 end end
 R.aliveAfterHomeGone = left
 R.modulesBefore = MOD_BEFORE_END; R.modulesEnd = MOD_END
 R.modulesAfterUnequip = effs(PERSIST and PERSIST.smartdronemodules)
+R.uninitRecursion = RECURSION or 0
 return R

@@ -338,10 +338,12 @@ end
 -- broken = станцію розібрали (die): речі з дронів — гравцеві, що поруч
 function SmartDroneEntry.stop(st, broken)
   if not st then return end
-  if st.mode == "owner" and st.modulesKey and st.modulesKey ~= "" and status and status.clearPersistentEffects then
-    pcall(status.clearPersistentEffects, MODULES_CATEGORY)
-    st.modulesKey = nil
-  end
+  if st.stopped then return end
+  st.stopped = true
+  -- ефекти модулів тут НЕ знімаємо: clearPersistentEffects під час uninit рюкзака змушує гру
+  -- знову викликати uninit цього ж ефекту -> нескінченна рекурсія й падіння гри (лог 2026-12-20).
+  -- Їх знімає скрипт гравця (playergive.lua), коли рюкзака дронів більше нема.
+  st.modulesKey = nil
   if st.home then
     local pid = nil
     if broken and st.mode == "dock" then pid = settingsSource(st) end
