@@ -2,6 +2,7 @@
 -- Шукає агресивних монстрів у радіусі дому (док або гравець), займає вільну
 -- позицію з чистою лінією вогню і стріляє. Після вбивства збирає дроп.
 -- NPC, гравців і неагресивних монстрів не атакує.
+require "/scripts/smartdrone/rescue.lua"
 
 local DEFAULTS = {
   workRadius = 30,
@@ -91,9 +92,9 @@ function init()
   end
 
   if message and message.setHandler then
-    message.setHandler("smartDrone_dismiss", function()
+    message.setHandler("smartDrone_dismiss", function(_, _, playerId)
       log("combat drone %s: dismissed by home", entity.id())
-      smartDrone_dismiss()
+      smartDrone_dismiss(playerId)
     end)
   end
   pcall(monster.setDamageTeam, { type = "friendly", team = 0 })
@@ -519,10 +520,9 @@ end
 
 -- ---------- службові колбеки ----------
 
-function smartDrone_dismiss()
+function smartDrone_dismiss(playerId)
   if self.dead then return end
-  local pos = mcontroller.position()
-  for _, item in ipairs(self.cargo or {}) do world.spawnItem(item, pos) end
+  SmartDroneRescue.drop(self.cargo or {}, playerId, self.homeId)
   self.cargo = {}
   self.cargoCount = 0
   self.dead = true
@@ -534,4 +534,9 @@ function shouldDie()
 end
 
 function die()
+  -- збита здобич не пропадає
+  if self.cargo and #self.cargo > 0 then
+    SmartDroneRescue.drop(self.cargo, nil, self.homeId)
+    self.cargo = {}
+  end
 end

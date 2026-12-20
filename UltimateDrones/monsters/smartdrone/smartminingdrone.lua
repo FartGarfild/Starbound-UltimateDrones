@@ -1,6 +1,7 @@
 -- Smart Mining Drones: логіка дрона
 -- Ціль видає "дім" (док або рюкзак) повідомленням smartDrone_requestTarget.
 -- Стани: idle -> requesting -> mine -> collect -> (idle | return)
+require "/scripts/smartdrone/rescue.lua"
 
 local DEFAULTS = {
   workRadius = 30,
@@ -76,9 +77,9 @@ function init()
   self.hoverOffset = { ((id % 7) - 3) * 1.3, 3 + (id % 3) * 0.8 }
 
   if message and message.setHandler then
-    message.setHandler("smartDrone_dismiss", function()
+    message.setHandler("smartDrone_dismiss", function(_, _, playerId)
       log("drone %s: dismissed by home", entity.id())
-      smartDrone_dismiss()
+      smartDrone_dismiss(playerId)
     end)
   end
   log("drone %s init: home=%s mode=%s", entity.id(), self.homeId, self.mode)
@@ -269,8 +270,8 @@ function M.pollGive(s)
 end
 
 function M.dropCargo(s)
-  local pos = mcontroller.position()
-  for _, item in ipairs(s.cargo) do world.spawnItem(item, pos) end
+  -- руда не пропадає: переноситься до гравця (rescue.lua)
+  SmartDroneRescue.drop(s.cargo, s.rescueTo, s.homeId)
   s.cargo = {}
   s.cargoCount = 0
 end
@@ -450,8 +451,9 @@ end
 
 -- ---------- службові колбеки ----------
 
-function smartDrone_dismiss()
+function smartDrone_dismiss(playerId)
   if self.dead then return end
+  self.rescueTo = playerId
   if self.target then M.release(self, self.target, false) end
   if self.nextTarget then M.release(self, self.nextTarget, false) end
   M.dropCargo(self)

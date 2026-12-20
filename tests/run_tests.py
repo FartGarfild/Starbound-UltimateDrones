@@ -150,6 +150,12 @@ def idle_tequila():
             and r['flyingAfterMove'] == 4 and r['nearAfterMove'] == 4 and r['seatedAgain'] == 4 and r['builtSecond'] == 9
             and r['dronesAfterUnequip'] == 0 and conserved(r, 100) and not errs), r
 case('Таргани: поки є робота — будують; без руху сідають на землю біля гравця й п’ють текілу; пішов — летять за ним', idle_tequila)
+RS = load('rescuetest.py')
+def rescue():
+    a = RS['dock_broken'](); b = RS['dock_noplayer']()
+    return (a['cargoAtBreak'] > 0 and a['killedCargo'] > 0 and a['dropsAtPlayer'] == a['cargoAtBreak'] and a['dropsElsewhere'] == 0
+            and b['dropsAtPlayer'] == 0 and b['dropsElsewhere'] == b['cargoAtBreak'] and a['aliveAfterHomeGone'] == 0), (a, b)
+case('Речі дронів: збитий дрон і розібрана станція — вантаж під ноги гравцю; без гравця — на місці', rescue)
 for script, name in [('guitest.py', 'Вікно пульта (кліки, межі, збереження)'), ('modtest.py', 'Вікно модулів (слоти, обмін, рівні)'), ('buildguitest.py', 'Вікно «Будівництво» та інструмент будівника')]:
     def run(script=script):
         out = subprocess.run([sys.executable, script], capture_output=True, text=True).stdout

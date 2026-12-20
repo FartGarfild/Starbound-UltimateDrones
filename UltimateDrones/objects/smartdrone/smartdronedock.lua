@@ -10,7 +10,7 @@ function update(dt)
 end
 
 function die()
-  SmartDroneEntry.stop(self.st)
+  SmartDroneEntry.stop(self.st, true)    -- розібрали: речі дронів — гравцеві
 end
 
 function uninit()

@@ -1,6 +1,7 @@
 -- Smart Drones: вантажний дрон логістичної станції (хаба).
 -- Летить до точки «Звідки», забирає вміст скрині/станції біля маркера, везе в сховище хаба.
 -- Стани: idle -> requesting -> outbound -> loading -> inbound -> unloading -> idle
+require "/scripts/smartdrone/rescue.lua"
 
 local DEFAULTS = {
   flySpeed = 22,
@@ -51,7 +52,7 @@ function init()
   local id = entity.id() or 0
   self.angle = (id % 8) / 8 * math.pi * 2
   if message and message.setHandler then
-    message.setHandler("smartDrone_dismiss", function() smartDrone_dismiss() end)
+    message.setHandler("smartDrone_dismiss", function(_, _, playerId) smartDrone_dismiss(playerId) end)
   end
   pcall(monster.setDamageTeam, { type = "ghostly", team = 0 })
   pcall(monster.setAggressive, false)
@@ -268,10 +269,9 @@ function update(dt)
   end
 end
 
-function smartDrone_dismiss()
+function smartDrone_dismiss(playerId)
   if self.dead then return end
-  local pos = mcontroller.position()
-  for _, it in ipairs(self.cargo or {}) do world.spawnItem(it, pos) end
+  SmartDroneRescue.drop(self.cargo or {}, playerId)
   self.cargo = {}
   if self.job and self.homeId and world.entityExists(self.homeId) then
     world.sendEntityMessage(self.homeId, "smartDrone_sourceVisited", entity.id(), self.job.pos, 1, false)
@@ -285,7 +285,6 @@ function shouldDie()
 end
 
 function die()
-  local pos = mcontroller.position()
-  for _, it in ipairs(self.cargo or {}) do world.spawnItem(it, pos) end
+  SmartDroneRescue.drop(self.cargo or {})
   self.cargo = {}
 end

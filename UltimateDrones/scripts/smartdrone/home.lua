@@ -371,11 +371,11 @@ function SmartDroneHome:update(dt)
   end
 end
 
-function SmartDroneHome:dismissAll()
+function SmartDroneHome:dismissAll(playerId)
   local ids = {}
   for id in pairs(self.ignore) do ids[id] = true end
   for id in pairs(self.drones) do
-    world.sendEntityMessage(id, "smartDrone_dismiss")
+    world.sendEntityMessage(id, "smartDrone_dismiss", playerId)
     ids[id] = true
   end
   self.drones = {}

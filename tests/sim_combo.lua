@@ -96,6 +96,12 @@ world = {
   end,
   takeItemDrop = function(id) local e = entities[id]
     if e and e.kind == "itemdrop" and e.age >= 0.1 then entities[id] = nil; return e.item end end,
+  entityType = function(id) local e = entities[id]; return e and (e.kind == "player" and "player" or e.kind) or nil end,
+  playerQuery = function(p, r)
+    local out = {}
+    for id, e in pairs(entities) do if e.kind == "player" and len(dist(e.pos, p)) <= r then out[#out + 1] = id end end
+    return out
+  end,
   spawnItem = function(item, pos) newEntity({ kind = "itemdrop", pos = { pos[1], pos[2] }, item = item, age = 0 }) end,
   containerAddItems = function(id, item) local e = entities[id]
     e.container[item.name] = (e.container[item.name] or 0) + item.count; return nil end,
@@ -267,6 +273,26 @@ else
   local inv = 0; for k, v in pairs(INVENTORY) do if k ~= "cobblestone" then inv = inv + v end end
   R.oreInInventory = inv
 end
+-- перевірка «речі до гравця»: скільки вантажу в дронах у момент зламу/зняття
+local rescuePlayer
+local dropsBefore = {}
+if RESCUE then
+  for id, e in pairs(entities) do if e.kind == "itemdrop" then dropsBefore[id] = true end end
+  local carried = 0
+  for _, d in ipairs(drones) do if entities[d.id] then
+    for _, it in ipairs(d.env.self.cargo or {}) do carried = carried + (it.count or 1) end
+  end end
+  R.cargoAtBreak = carried
+  if RESCUE.player then rescuePlayer = newEntity({ kind = "player", pos = { RESCUE.player[1], RESCUE.player[2] } }) end
+  if RESCUE.killOne then
+    -- дрон із вантажем збили (die без dismiss)
+    for _, d in ipairs(drones) do if entities[d.id] and (d.env.self.cargoCount or 0) > 0 then
+      R.killedCargo = d.env.self.cargoCount
+      call(d, "die"); entities[d.id] = nil
+      break
+    end end
+  end
+end
 -- зняття / злам дому
 if MODE == "dock" then call(home, "die") else call(home, "uninit") end
 entities[home.id] = nil
@@ -283,6 +309,14 @@ for tick = 1, 60 * 6 do
 end
 local left = 0; for _, d in ipairs(drones) do if entities[d.id] then left = left + 1 end end
 R.aliveAfterHomeGone = left
+if RESCUE then
+  local atPlayer, elsewhere = 0, 0
+  for id, e in pairs(entities) do if e.kind == "itemdrop" and not dropsBefore[id] then
+    if rescuePlayer and len(dist(e.pos, rescuePlayer.pos)) < 0.5 then atPlayer = atPlayer + (e.item.count or 1)
+    else elsewhere = elsewhere + (e.item.count or 1) end
+  end end
+  R.dropsAtPlayer = atPlayer; R.dropsElsewhere = elsewhere
+end
 if IDLE_TRACE then
   local parts = {}
   for k2, v in pairs(IDLE_TRACE) do parts[#parts + 1] = k2 .. "=" .. v end

@@ -282,6 +282,7 @@ function SmartDroneEntry.updateIdle(st, dt)
 end
 
 function SmartDroneEntry.update(st, dt)
+  if not st.home then return end      -- уже зупинено (stop)
   if st.mode == "owner" then SmartDroneEntry.updateIdle(st, dt) end
   st.home:update(dt)
   if st.build then st.build:update(dt) end
@@ -334,13 +335,19 @@ function SmartDroneEntry.applyModules(st, effects, key)
   end
 end
 
-function SmartDroneEntry.stop(st)
+-- broken = станцію розібрали (die): речі з дронів — гравцеві, що поруч
+function SmartDroneEntry.stop(st, broken)
   if not st then return end
   if st.mode == "owner" and st.modulesKey and st.modulesKey ~= "" and status and status.clearPersistentEffects then
     pcall(status.clearPersistentEffects, MODULES_CATEGORY)
     st.modulesKey = nil
   end
-  if st.home then st.home:dismissAll() end
+  if st.home then
+    local pid = nil
+    if broken and st.mode == "dock" then pid = settingsSource(st) end
+    st.home:dismissAll(pid)
+    st.home = nil
+  end
   if st.protectionGroup and effect and effect.removeStatModifierGroup then
     pcall(effect.removeStatModifierGroup, st.protectionGroup)
     st.protectionGroup = nil

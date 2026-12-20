@@ -1,6 +1,7 @@
 -- Smart Drones: логістичний дрон станції.
 -- Бере в станції завдання (стак + скриня), відносить, кладе; залишок повертає в станцію.
 -- Стани: idle -> requesting -> carry -> (returning) -> idle
+require "/scripts/smartdrone/rescue.lua"
 
 local DEFAULTS = {
   flySpeed = 20,
@@ -43,7 +44,7 @@ function init()
   self.angle = (id % 8) / 8 * math.pi * 2
 
   if message and message.setHandler then
-    message.setHandler("smartDrone_dismiss", function() smartDrone_dismiss() end)
+    message.setHandler("smartDrone_dismiss", function(_, _, playerId) smartDrone_dismiss(playerId) end)
   end
   pcall(monster.setDamageTeam, { type = "ghostly", team = 0 })
   pcall(monster.setAggressive, false)
@@ -184,9 +185,9 @@ function update(dt)
   end
 end
 
-function smartDrone_dismiss()
+function smartDrone_dismiss(playerId)
   if self.dead then return end
-  if self.carried then world.spawnItem(self.carried, mcontroller.position()) end
+  if self.carried then SmartDroneRescue.drop({ self.carried }, playerId) end
   self.carried = nil
   self.dead = true
   pcall(status.setResource, "health", 0)
@@ -197,5 +198,5 @@ function shouldDie()
 end
 
 function die()
-  if self.carried then world.spawnItem(self.carried, mcontroller.position()); self.carried = nil end
+  if self.carried then SmartDroneRescue.drop({ self.carried }); self.carried = nil end
 end

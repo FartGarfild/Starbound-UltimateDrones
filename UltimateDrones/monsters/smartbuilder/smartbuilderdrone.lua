@@ -3,6 +3,7 @@
 -- летить і ставить. Нічого не ламає: зайнятий тайл просто пропускається.
 -- Стани: idle -> requesting -> (fetch) -> place -> idle; returning (віддати залишок блоків);
 -- tequila — гравець довго не рухається: сісти на землю поруч і пити текілу (окрема анімація)
+require "/scripts/smartdrone/rescue.lua"
 
 local DEFAULTS = {
   flySpeed = 20,
@@ -49,7 +50,7 @@ function init()
   self.angle = (id % 8) / 8 * math.pi * 2
 
   if message and message.setHandler then
-    message.setHandler("smartDrone_dismiss", function() smartDrone_dismiss() end)
+    message.setHandler("smartDrone_dismiss", function(_, _, playerId) smartDrone_dismiss(playerId) end)
     -- гравець давно стоїть: сісти поруч і випити текіли
     message.setHandler("smartDrone_tequila", function(_, _, on) self.tequilaWanted = on and true or false end)
   end
@@ -185,7 +186,7 @@ function M.giveBack(s)
     if s.homeId and world.entityExists(s.homeId) then
       world.sendEntityMessage(s.homeId, "smartDrone_give", items)
     else
-      for _, it in ipairs(items) do world.spawnItem(it, mcontroller.position()) end
+      SmartDroneRescue.drop(items, s.rescueTo)
     end
   end
   s.carried = nil
@@ -333,8 +334,9 @@ function update(dt)
   end
 end
 
-function smartDrone_dismiss()
+function smartDrone_dismiss(playerId)
   if self.dead then return end
+  self.rescueTo = playerId
   M.giveBack(self)
   self.dead = true
   pcall(status.setResource, "health", 0)
@@ -345,8 +347,10 @@ function shouldDie()
 end
 
 function die()
+  local items = {}
   for name, n in pairs(self.carried or {}) do
-    if n > 0 then world.spawnItem({ name = name, count = n }, mcontroller.position()) end
+    if n > 0 then items[#items + 1] = { name = name, count = n } end
   end
+  SmartDroneRescue.drop(items, nil, self.homeId)
   self.carried = nil
 end
