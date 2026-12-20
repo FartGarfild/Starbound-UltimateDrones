@@ -155,26 +155,52 @@ function onSlot(name)
   refresh()
 end
 
--- модуль 1 (рідний): поставити — як звичайно, перетягнувши аугмент на рюкзак в інвентарі;
--- тут можна подивитися, що стоїть, і зняти його
+-- модуль 1 (рідний аугмент рюкзака, parameters.currentAugment): видно тут; можна поставити,
+-- замінити або зняти. Гра може не дати змінити рюкзак із вікна — тоді все повертається як було.
+local function augmentConfig(item)
+  local aug = item.parameters and item.parameters.augment
+  if not aug then
+    local ok, c = pcall(root.itemConfig, item.name)
+    aug = ok and c and c.config and c.config.augment
+  end
+  if type(aug) == "table" and aug.type == "back" then return copy(aug) end
+  return nil
+end
+
+local function withAugment(b, aug)
+  local nb = copy(b)
+  nb.parameters = copy(b.parameters or {})
+  nb.parameters.currentAugment = aug
+  if next(nb.parameters) == nil then nb.parameters = nil end   -- порожня таблиця стала б JSON-масивом
+  return nb
+end
+
 function onNative()
   local b = back()
   if not b then status("^orange;Вдягни рюкзак дронів") return end
+  if self.nativeCheck then return end
   local native = nativeAugment(b)
-  if player.swapSlotItem() then
-    status("^gray;Модуль 1 ставиться як звичайний аугмент: перетягни його на рюкзак")
+  local swap = player.swapSlotItem()
+  local put
+  if swap then
+    put = augmentConfig(swap)
+    if not put then status("^red;Це не модуль для рюкзака") return end
+    -- забрати один із курсора (повернемо, якщо гра не збереже)
+    if (swap.count or 1) > 1 then
+      local rest = copy(swap); rest.count = swap.count - 1
+      player.setSwapSlotItem(rest)
+    else
+      player.setSwapSlotItem(nil)
+    end
+  elseif not native then
     return
   end
-  if not native then return end
-  local item = augmentItemFor(native)
-  if not item then status("^red;Не знаю, у який предмет повернути цей модуль") return end
-  local nb = copy(b)
-  nb.parameters = copy(b.parameters or {})
-  nb.parameters.currentAugment = nil
-  if next(nb.parameters) == nil then nb.parameters = nil end   -- порожня таблиця стала б JSON-масивом
-  player.setEquippedItem("back", nb)
-  self.nativeCheck = { item = item, timer = 0.5, name = native.name }
-  status("^gray;Знімаю модуль 1...")
+  local old = native and augmentItemFor(native) or nil
+  if native and not old then status("^red;Не знаю, у який предмет повернути старий модуль") return end
+  player.setEquippedItem("back", withAugment(b, put))
+  self.nativeCheck = { timer = 0.5, want = put and put.name or nil, was = native and native.name or nil,
+    old = old, taken = swap and SmartDroneModStore.clean(swap) or nil }
+  status("^gray;Змінюю модуль 1...")
 end
 
 function verifyNative(dt)
@@ -183,16 +209,19 @@ function verifyNative(dt)
   c.timer = c.timer - dt
   if c.timer > 0 then return end
   self.nativeCheck = nil
-  local still = nativeAugment(back())
-  if still and still.name == c.name then
-    -- гра не дала змінити рюкзак: нічого не видаємо, щоб не задвоїти модуль
-    if sb and sb.logWarn then sb.logWarn("[SmartDrones] native augment %s not removed", tostring(c.name)) end
+  local now = nativeAugment(back())
+  local nowName = now and now.name or nil
+  if nowName ~= c.want then
+    -- гра не дала змінити рюкзак: повернути взятий предмет, нічого не задвоювати
+    if sb and sb.logWarn then sb.logWarn("[SmartDrones] native augment not changed: want %s, has %s", tostring(c.want), tostring(nowName)) end
+    if c.taken then player.giveItem(c.taken) end
     refresh()
-    status("^orange;Не вийшло зняти. Скористайся витягувачем аугментів (FU)")
+    status(c.want and "^orange;Гра не дала. Перетягни модуль на рюкзак в інвентарі"
+      or "^orange;Гра не дала. Зніми витягувачем аугментів (FU)")
   else
-    player.giveItem(c.item)
+    if c.old then player.giveItem(c.old) end
     refresh()
-    status("^green;Модуль 1 знято — він в інвентарі")
+    status(c.want and "^green;Модуль 1 встановлено" or "^green;Модуль 1 знято — він в інвентарі")
   end
 end
 

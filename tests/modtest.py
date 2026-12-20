@@ -141,4 +141,22 @@ G.update(0.1)
 s0=G.SLOTS['slot0']
 check(f'невідомий аугмент: {s0.name if s0 else None} / {s0.parameters.shortdescription if s0 and s0.parameters else None}', s0 and s0.parameters and s0.parameters.shortdescription=='Дивний')
 G.EQUIP_WORKS=False
+
+# поставити модуль 1 з курсора (у т.ч. правою кнопкою — той самий колбек)
+check('ПКМ по модулю 1 — той самий колбек, що й ЛКМ', pane['gui']['slot0']['rightClickCallback']=='onNative')
+G.GIVEN=L.table_from([]); G.EQUIP_WORKS=False
+G.BACK=L.table_from({'name':'smartcombopack2','count':1,'parameters':{}}, recursive=True); G.update(0.1)
+G.SWAP=item('extraspringaugment'); G.onNative('slot0')
+for _ in range(10): G.update(0.1)
+given=[g.name for g in G.GIVEN.values()]
+check(f'не збереглося -> модуль повернуто {given}, на рюкзаку нічого: «{G.TEXT["status"]}»', given==['extraspringaugment'] and swap() is None and not (G.BACK.parameters and G.BACK.parameters['currentAugment']))
+G.GIVEN=L.table_from([]); G.EQUIP_WORKS=True
+G.SWAP=item('extraspringaugment'); G.onNative('slot0')
+for _ in range(10): G.update(0.1)
+check(f'поставлено модуль 1: {G.BACK.parameters["currentAugment"].name}, слот {G.SLOTS["slot0"].name}', G.BACK.parameters['currentAugment'].name=='extraspring' and G.SLOTS['slot0'].name=='extraspringaugment' and swap() is None and len(list(G.GIVEN.values()))==0)
+G.SWAP=item('extraresistanceaugment'); G.onNative('slot0')
+for _ in range(10): G.update(0.1)
+given=[g.name for g in G.GIVEN.values()]
+check(f'заміна: новий {G.BACK.parameters["currentAugment"].name}, старий повернуто {given}', given==['extraspringaugment'] and G.BACK.parameters['currentAugment'].name=='extraresistance')
+G.EQUIP_WORKS=False
 print('\nУСЕ ГАРАЗД' if ok else '\nЄ ПОМИЛКИ')
