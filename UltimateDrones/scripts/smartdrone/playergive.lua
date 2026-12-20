@@ -18,13 +18,15 @@ local function extraSlots(level)
 end
 
 -- ефекти додаткових модулів (лише в межах слотів, які дає рівень рюкзака)
+require "/scripts/smartdrone/modstore.lua"
+
 local function moduleEffects()
   local b = player.equippedItem("back")
   if not (b and PACKS[b.name]) then return {}, "" end
-  local mods = (b.parameters and b.parameters.smartModules) or {}
+  local mods = SmartDroneModStore.get(b)
   local effects, keyParts, seen = {}, {}, {}
   for i = 1, extraSlots(PACKS[b.name]) do
-    local m = mods[tostring(i)]
+    local m = mods[i]
     if type(m) == "table" and m.name then
       local aug = type(m.parameters) == "table" and m.parameters.augment or nil
       if not aug then

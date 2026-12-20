@@ -1,6 +1,7 @@
 -- Smart Drones: вікно додаткових модулів рюкзака.
 -- Модуль 1 — звичайний слот аугменту на самому рюкзаку (як у EPP).
--- Тут — додаткові модулі (кількість залежить від рівня рюкзака), зберігаються в параметрах рюкзака.
+-- Тут — додаткові модулі (кількість залежить від рівня рюкзака), зберігаються в персонажі (modstore.lua).
+require "/scripts/smartdrone/modstore.lua"
 local PACKS = {
   smartdronepack = 1, smartdronepack2 = 2, smartdronepack3 = 3, smartdronepack4 = 4,
   smartcombatpack = 1, smartcombatpack2 = 2, smartcombatpack3 = 3, smartcombatpack4 = 4,
@@ -18,15 +19,7 @@ local function copy(v)
   return r
 end
 
--- порожня Lua-таблиця в Starbound може стати JSON-масивом "[]", а предмет з parameters = []
--- гра не може прочитати (модуль «зникає»). Тому parameters лишаємо лише непорожні.
-local function cleanItem(item)
-  if type(item) ~= "table" or type(item.name) ~= "string" then return nil end
-  local out = { name = item.name, count = 1 }
-  local p = item.parameters
-  if type(p) == "table" and next(p) ~= nil and p[1] == nil then out.parameters = copy(p) end
-  return out
-end
+local cleanItem = SmartDroneModStore.clean
 
 local function isModule(item)
   if type(item) ~= "table" or not item.name then return false end
@@ -51,13 +44,13 @@ local function refresh()
   if b then
     local lv = PACKS[b.name]
     self.allowed = tonumber((self.extra or {})[tostring(lv)]) or (lv - 1)
-    mods = (b.parameters and b.parameters.smartModules) or {}
+    mods = SmartDroneModStore.get(b)
     status(string.format("Рюкзак рівня %d: додаткових модулів %d", lv, self.allowed))
   else
     status("^orange;Вдягни рюкзак дронів")
   end
   for i = 1, SLOTS do
-    local it = cleanItem(mods[tostring(i)])
+    local it = mods[i]
     widget.setItemSlotItem("slot" .. i, it)
     if i <= self.allowed then
       widget.setText("lbl" .. i, "Модуль " .. (i + 1))
@@ -70,12 +63,7 @@ end
 local function save(i, item)
   local b = back()
   if not b then return false end
-  b.parameters = b.parameters or {}
-  local mods = b.parameters.smartModules or {}
-  mods[tostring(i)] = item
-  b.parameters.smartModules = mods
-  player.setEquippedItem("back", b)
-  return true
+  return SmartDroneModStore.set(b, i, item)
 end
 
 function init()
@@ -84,30 +72,7 @@ function init()
   refresh()
 end
 
-local function verify(dt)
-  local c = self.check
-  if not c then return end
-  c.timer = c.timer - dt
-  if c.timer > 0 then return end
-  self.check = nil
-  local b = back()
-  local stored = b and b.parameters and b.parameters.smartModules and b.parameters.smartModules[tostring(c.slot)]
-  local want = c.item and c.item.name
-  local got = type(stored) == "table" and stored.name or nil
-  if got ~= want then
-    if sb and sb.logWarn then
-      sb.logWarn("[SmartDrones] module slot %s not saved: want %s, back has %s (back=%s)", c.slot, tostring(want), tostring(got), b and b.name or "none")
-    end
-    refresh()
-    if c.item then
-      player.giveItem(c.item)
-      status("^red;Модуль не зберігся в рюкзаку — повернув його в інвентар")
-    end
-  end
-end
-
 function update(dt)
-  verify(dt)
   -- рюкзак могли зняти/замінити, поки вікно відкрите
   local b = player.equippedItem("back")
   local name = b and b.name or ""
@@ -140,14 +105,14 @@ function onSlot(name)
     player.setSwapSlotItem(cur)
   end
   if not save(i, put) then
-    -- рюкзак зник між перевірками: повертаємо як було
+    -- не збереглося: повернути все як було, нічого не губимо
     player.setSwapSlotItem(swap)
-    status("^red;Рюкзак не знайдено")
+    if sb and sb.logWarn then sb.logWarn("[SmartDrones] module slot %s not saved (%s)", i, tostring(put and put.name)) end
+    refresh()
+    status("^red;Модуль не зберігся — повернув як було")
     return
   end
   widget.setItemSlotItem(name, put)
-  -- перевірити, що гра справді зберегла рюкзак; якщо ні — повернути модуль, а не загубити
-  self.check = { slot = i, item = put, timer = 0.5 }
   refresh()
 end
 

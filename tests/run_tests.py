@@ -67,7 +67,13 @@ def modules():
     r = sim('sim2.lua', 'owner', 'smartdronepack3', 20, extra=AUGS +
             'EQUIPPED_BACK = { name = "smartdronepack3", parameters = { smartModules = { ["1"] = { name = "extraspringaugment" }, ["2"] = { name = "extraresistanceaugment" } } } }; ')
     return (r['modulesEnd'] == 'jumpboostaugment,nofalldamage,resistanceaugment' and r['modulesAfterUnequip'] == '-'), r
-case('Модулі рюкзака: ефекти без дублів, знімаються з рюкзаком', modules)
+case('Модулі рюкзака: ефекти без дублів, знімаються з рюкзаком (старі дані з рюкзака)', modules)
+def modules_prop():
+    r = sim('sim2.lua', 'owner', 'smartdronepack3', 20, extra=AUGS +
+            'EQUIPPED_BACK = { name = "smartdronepack3", parameters = {} }; '
+            'PLAYER_PROPS = { smartdrones_modules = { smartdronepack = { s1 = { name = "extraspringaugment", count = 1 }, s2 = { name = "extraresistanceaugment", count = 1 } } } }; ')
+    return (r['modulesEnd'] == 'jumpboostaugment,nofalldamage,resistanceaugment' and r['modulesAfterUnequip'] == '-'), r
+case('Модулі рюкзака: ефекти з модулів, збережених у персонажі', modules_prop)
 TOTAL = 'copperore=21 fish=6 gem=27 ironore=40 leather=2 money=2050 monsterdrop=5 seed=7 weirdthing=4'
 def sort_normal():
     r, errs = runlog('normal', 90)

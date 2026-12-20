@@ -94,6 +94,7 @@
     "walkbackwards.6": "walk.3",
     "walkbackwards.7": "walk.2",
     "walkbackwards.8": "walk.1",
-    "lay.1": "idle.1"
+    "lay.1": "idle.1",
+    "swim.7": "swim.6"
   }
 }

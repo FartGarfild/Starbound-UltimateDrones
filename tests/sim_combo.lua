@@ -165,6 +165,7 @@ else
     local genv = makeEnv(home, {})
     genv.player = { giveItem = function(it) INVENTORY[it.name] = (INVENTORY[it.name] or 0) + (it.count or 1) end,
       getProperty = function(k) return PLAYER_PROPS and PLAYER_PROPS[k] end,
+      setProperty = function(k, v) PLAYER_PROPS = PLAYER_PROPS or {}; PLAYER_PROPS[k] = v end,
     equippedItem = function() return EQUIPPED_BACK end }
     loadInto("/scripts/smartdrone/playergive.lua", genv)
     local prev = current; current = home; genv.init(); current = prev

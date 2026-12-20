@@ -32,19 +32,26 @@ root = { assetJson = function() return ASSET end,
 widget = { setText = function(n, t) TEXT[n] = t end,
   setItemSlotItem = function(n, it) if badDescriptor(it) then error("parameters must be an object") end SLOTS[n] = it end, itemSlotItem = function(n) return SLOTS[n] end }
 -- як у грі: Lua -> JSON, порожня таблиця стає масивом "[]"
-EQUIP_BROKEN, GIVEN = false, {}
+-- як показав лог гри: параметри рюкзака через setEquippedItem НЕ зберігаються
+PROPS, PROP_BROKEN, GIVEN = {}, false, {}
 player = { equippedItem = function(s) return tojson(BACK) end,
-  setEquippedItem = function(s, it) if not EQUIP_BROKEN then BACK = tojson(it) end end,
+  setEquippedItem = function(s, it) end,
+  getProperty = function(k) return tojson(PROPS[k]) end,
+  setProperty = function(k, v) if not PROP_BROKEN then PROPS[k] = tojson(v) end end,
   giveItem = function(it) GIVEN[#GIVEN + 1] = it end,
   swapSlotItem = function() return SWAP end, setSwapSlotItem = function(it) SWAP = it end }
 pane = { dismiss = function() end }
+function require(p) local f = assert(io.open(MOD_ROOT .. p)); local s = f:read("a"); f:close(); assert(load(s, "@" .. p))() end
 ''')
+L.globals().MOD_ROOT=R
 L.execute(open(R+'/interface/scripted/smartdrones/modules_gui.lua').read())
 G=L.globals()
 def item(name,count=1): return L.table_from({'name':name,'count':count,'parameters':{}}, recursive=True)
-def mods():
-    m = G.BACK and G.BACK.parameters and G.BACK.parameters.smartModules
-    return {k:(v.name, v.count) for k,v in m.items()} if m else {}
+def mods(fam=None):
+    fam = fam or (re.sub(r'\d+$','',G.BACK.name) if G.BACK else None)
+    allm = G.PROPS['smartdrones_modules']
+    m = allm[fam] if (allm and fam) else None
+    return {k[1:]:(v.name, v.count) for k,v in m.items()} if m else {}
 def swap(): return (G.SWAP.name, G.SWAP.count) if G.SWAP else None
 ok=True
 def check(n,c):
@@ -68,32 +75,47 @@ check(f'порожнім курсором забрав модуль 1 -> кур�
 G.SWAP=item('extragravityaugment'); 
 G.onSlot('slot2')
 check(f'обмін: гравітація в слот 2, у курсорі ... -> {swap()}, рюкзак {mods()}', False if swap() is None else True)
-G.BACK=L.table_from({'name':'smartdronepack4','count':1,'parameters':{'smartModules':{'3':{'name':'extragravityaugment','count':1}}}}, recursive=True); G.update(0.1)
-check(f'інший рюкзак (IV) -> слотів {G.self.allowed}, слот 3 показує його модуль: {G.SLOTS["slot3"].name if G.SLOTS["slot3"] else None}', G.self.allowed==3 and G.SLOTS['slot3'] and G.SLOTS['slot3'].name=='extragravityaugment')
+before=mods()
+G.BACK=L.table_from({'name':'smartdronepack4','count':1,'parameters':{}}, recursive=True); G.update(0.1)
+check(f'рюкзак IV тієї ж родини -> слотів {G.self.allowed}, модулі з III на місці {mods()}', G.self.allowed==3 and mods()==before and G.SLOTS['slot2'] and G.SLOTS['slot2'].name==before['2'][0])
 G.BACK=L.table_from({'name':'smartdronepack','count':1,'parameters':{}}, recursive=True); G.update(0.1)
 check(f'рюкзак I -> додаткових слотів {G.self.allowed}', G.self.allowed==0)
-G.BACK=L.table_from({'name':'smartdronepack','count':1,'parameters':{'smartModules':{'2':{'name':'extragravityaugment','count':1}}}}, recursive=True); G.update(0.05); G.self.lastBack=None; G.update(0.1)
 G.SWAP=None; G.onSlot('slot2')
-check(f'модуль у недоступному слоті можна забрати (після зниження рівня): курсор {swap()}', swap()==('extragravityaugment',1))
+check(f'модуль у недоступному слоті можна забрати (рюкзак I): курсор {swap()}', swap()==('extragravityaugment',1) and '2' not in mods())
 G.BACK=None; G.update(0.1); G.SWAP=item('extraspringaugment'); G.onSlot('slot1')
 check(f'без рюкзака дронів нічого не робить: {G.TEXT["status"]} | курсор {swap()}', swap()==('extraspringaugment',1))
 
-# --- комбінований рюкзак: модулі з порожніми parameters (як у грі) не губляться ---
+# --- комбінований рюкзак: модулі зберігаються в персонажі, окремо від шахтарського ---
+G.SWAP=None
 G.BACK=L.table_from({'name':'smartcombopack3','count':1,'parameters':{}}, recursive=True); G.update(0.1)
 G.SWAP=item('extraspringaugment'); G.onSlot('slot1')
 G.SWAP=item('extraresistanceaugment'); G.onSlot('slot2')
-check(f'комбо III: обидва модулі в рюкзаку {mods()}, у слотах {[G.SLOTS["slot%d"%i].name if G.SLOTS["slot%d"%i] else None for i in (1,2)]}',
+check(f'комбо III: обидва модулі збережено {mods()}, у слотах {[G.SLOTS["slot%d"%i].name if G.SLOTS["slot%d"%i] else None for i in (1,2)]}',
       mods()=={'1':('extraspringaugment',1),'2':('extraresistanceaugment',1)} and G.SLOTS['slot1'] and G.SLOTS['slot2'] and swap() is None)
-# старі дані з parameters = [] (як зберігала попередня версія) — показуються й читаються
-G.BACK=L.eval('function(t) local b = { name = "smartcombopack2", count = 1, parameters = { smartModules = { ["1"] = { name = "extraspringaugment", count = 1, parameters = setmetatable({}, ARR) } } } }; return b end')(None)
+check(f'шахтарський рюкзак має свої модулі окремо: {mods("smartdronepack")}', mods('smartdronepack') != mods())
+# ефекти для рюкзака рахує скрипт гравця з того ж сховища
+res = L.eval('''(function()
+  local env = setmetatable({}, { __index = _G })
+  env.H = {}
+  env.message = { setHandler = function(n, f) env.H[n] = f end }
+  local f = assert(io.open(MOD_ROOT .. "/scripts/smartdrone/playergive.lua")); local src = f:read("a"); f:close()
+  assert(load(src, "@playergive.lua", "t", env))()
+  env.init()
+  return env.H.smartDrone_getSettings()
+end)()''')
+effs = sorted(res.modules.values())
+check(f'ефекти модулів комбо-рюкзака дійдуть до рюкзака: {effs}', set(effs)=={'jumpboostaugment','nofalldamage','resistanceaugment'})
+# старі дані в параметрах рюкзака (попередня версія) переносяться в персонажа
+G.BACK=L.eval('function(t) local b = { name = "smartcombatpack2", count = 1, parameters = { smartModules = { ["1"] = { name = "extraspringaugment", count = 1, parameters = setmetatable({}, ARR) } } } }; return b end')(None)
 G.update(0.1)
-check(f'старий збережений модуль знову видно у слоті: {G.SLOTS["slot1"].name if G.SLOTS["slot1"] else None}', G.SLOTS['slot1'] and G.SLOTS['slot1'].name=='extraspringaugment')
-# гра не зберегла рюкзак — модуль повертається в інвентар
-G.BACK=L.table_from({'name':'smartcombopack3','count':1,'parameters':{}}, recursive=True); G.update(0.1)
-G.EQUIP_BROKEN=True
-G.SWAP=item('extragravityaugment'); G.onSlot('slot1')
-for _ in range(10): G.update(0.1)
-given=[g.name for g in G.GIVEN.values()]
-check(f'не зберіглося -> повернуто в інвентар {given}: {G.TEXT["status"]}', given==['extragravityaugment'] and 'повернув' in G.TEXT['status'])
-G.EQUIP_BROKEN=False
+check(f'старий модуль з рюкзака видно й перенесено: слот {G.SLOTS["slot1"].name if G.SLOTS["slot1"] else None}, персонаж {mods()}', G.SLOTS['slot1'] and G.SLOTS['slot1'].name=='extraspringaugment' and mods()=={'1':('extraspringaugment',1)})
+G.SWAP=None; G.onSlot('slot1')
+check(f'перенесений модуль можна забрати, і він не повертається: курсор {swap()}, персонаж {mods()}', swap()==('extraspringaugment',1) and mods()=={} and G.SLOTS['slot1'] is None)
+# якщо гра не зберегла навіть персонажа — усе повертається як було
+G.SWAP=None
+G.BACK=L.table_from({'name':'smartcombopack4','count':1,'parameters':{}}, recursive=True); G.update(0.1)
+G.PROP_BROKEN=True
+G.SWAP=item('extragravityaugment'); G.onSlot('slot3')
+check(f'не зберіглося -> модуль лишився на курсорі {swap()}: {G.TEXT["status"]}', swap()==('extragravityaugment',1) and 'не зберігся' in G.TEXT['status'] and '3' not in mods())
+G.PROP_BROKEN=False
 print('\nУСЕ ГАРАЗД' if ok else '\nЄ ПОМИЛКИ')
