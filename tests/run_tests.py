@@ -211,6 +211,9 @@ def grids():
             cbs = set(json.load(open(p)).get('scriptWidgetCallbacks', [])) | {'close', 'clear'}
             if w.get('type') in ('button', 'itemslot', 'textbox') and w.get('callback', n) not in cbs:
                 bad.append((p.split('/')[-1], n, 'callback'))
+            # у слота без rightClickCallback гра шукає колбек "<callback>.right" і падає
+            if w.get('type') == 'itemslot' and w.get('rightClickCallback', w.get('callback', n) + '.right') not in cbs:
+                bad.append((p.split('/')[-1], n, 'rightClickCallback'))
     return not bad, bad
 case('Вікна: імена itemgrid і колбеки всіх кнопок/слотів (інакше гра падає)', grids)
 
