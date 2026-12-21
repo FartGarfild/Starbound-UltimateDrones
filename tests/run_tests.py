@@ -156,7 +156,7 @@ def rescue():
     return (a['cargoAtBreak'] > 0 and a['killedCargo'] > 0 and a['dropsAtPlayer'] == a['cargoAtBreak'] and a['dropsElsewhere'] == 0
             and b['dropsAtPlayer'] == 0 and b['dropsElsewhere'] == b['cargoAtBreak'] and a['aliveAfterHomeGone'] == 0), (a, b)
 case('Речі дронів: збитий дрон і розібрана станція — вантаж під ноги гравцю; без гравця — на місці', rescue)
-for script, name in [('guitest.py', 'Вікно пульта (кліки, межі, збереження)'), ('modtest.py', 'Вікно модулів (слоти, обмін, рівні)'), ('buildguitest.py', 'Вікно «Будівництво» та інструмент будівника')]:
+for script, name in [('guitest.py', 'Вікно пульта (кліки, межі, збереження)'), ('modtest.py', 'Вікно модулів (слоти, обмін, рівні)'), ('buildguitest.py', 'Вікно «Будівництво» та інструмент будівника'), ('termtest.py', 'Термінал складу: список, взяти/покласти, зсипати схоже, буфер')]:
     def run(script=script):
         out = subprocess.run([sys.executable, script], capture_output=True, text=True).stdout
         return 'УСЕ ГАРАЗД' in out, out[-400:]

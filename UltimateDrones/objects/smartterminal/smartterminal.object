@@ -1,0 +1,42 @@
+{
+  "objectName": "smartterminal",
+  "colonyTags": [
+    "storage",
+    "tech"
+  ],
+  "rarity": "Uncommon",
+  "category": "storage",
+  "price": 400,
+  "printable": false,
+  "race": "generic",
+  "description": "Показує вміст мережі станції: брати, класти, сортувати. Покладене в буфер іде в скрині.",
+  "shortdescription": "Термінал складу",
+  "inventoryIcon": "smartterminalicon.png",
+  "orientations": [
+    {
+      "image": "smartterminal.png",
+      "imagePosition": [
+        -12,
+        0
+      ],
+      "spaceScan": 0.1,
+      "anchors": [
+        "bottom"
+      ]
+    }
+  ],
+  "lightColor": [
+    90,
+    220,
+    140
+  ],
+  "objectType": "container",
+  "slotCount": 7,
+  "uiConfig": "/interface/smartdrones/terminal.config",
+  "frameCooldown": 5,
+  "autoCloseCooldown": 3600,
+  "scripts": [
+    "/objects/smartterminal/smartterminal.lua"
+  ],
+  "scriptDelta": 10
+}

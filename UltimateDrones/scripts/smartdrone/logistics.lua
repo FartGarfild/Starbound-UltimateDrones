@@ -60,7 +60,7 @@ function SmartDroneLogistics:scan()
       local linked = SmartDroneObj.allNear(mp, self.cfg.markerRadius or 2.5, function(id)
         local name = world.entityName(id)
         return id ~= self.dockId and id ~= m and not DOCK_NAMES[name] and name ~= MARKER
-          and name ~= "smartlogisticssource" and isContainer(id)
+          and name ~= "smartlogisticssource" and name ~= "smartterminal" and isContainer(id)
       end)
       for _, best in ipairs(linked) do
         if not seen[best] then
