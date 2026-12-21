@@ -151,7 +151,7 @@ end
 HUB = addObj(10, "smartlogisticshub", { 100, 100 }, 16)
 MK1 = addObj(20, "smartlogisticsmarker", { 120, 100 }, nil)
 C1 = addObj(21, "woodenchest", { 121, 100 }, 16)
-TERM = addObj(50, "smartcraftterminal", { 110, 100 }, 15)
+TERM = addObj(50, "smartcraftterminal", { 110, 100 }, 23)
 HUB.slots[0] = { name = "coalore", count = 30 }
 C1.slots[0] = { name = "ironore", count = 9 }; C1.slots[1] = { name = "plantfibre", count = 5 }
 TENV = newEnv(TERM)
@@ -176,7 +176,7 @@ UENV.require = function(p) loadInto(p, UENV) end
 UENV.widget = { setText = function(n, t) TEXT[n] = t end, setItemSlotItem = function(n, it) SLOTS[n] = it end,
   getText = function(n) return SEARCH or "" end, setVisible = function(n, v) VIS[n] = v end, active = function(n) return true end,
   -- як у грі: повертає лише перший предмет (так поводився itemGridItems у гравця)
-  itemGridItems = function(n) for s = 7, 14 do if TERM.slots[s] then return { TERM.slots[s] } end end return {} end }
+  itemGridItems = function(n) for s = 7, 22 do if TERM.slots[s] then return { TERM.slots[s] } end end return {} end }
 local function count() local s = 0 for _, n in pairs(INV) do s = s + n end return s end
 UENV.player = { id = function() return 1 end,
   swapSlotItem = function() return SWAP end, setSwapSlotItem = function(it) SWAP = it end,
@@ -215,6 +215,9 @@ check(f'піч I + ковадло (без креслень): {s}', dict(s) == {'
 L.execute('TERM.slots[7] = { name = "furnace", count = 1, parameters = { startingUpgradeStage = 2 } }')
 G.tick(2)
 check(f'піч II (апгрейд) додає сталь: {shown()}', 'steelbar' in dict(shown()))
+L.execute('TERM.slots[12] = nil; TERM.slots[22] = { name = "anvilthing", count = 1 }'); G.tick(2)
+check(f'станція в 16-му слоті враховується: {dict(shown()).get("freeplate")}', 'freeplate' in dict(shown()))
+L.execute('TERM.slots[22] = nil; TERM.slots[12] = { name = "anvilthing", count = 1 }'); G.tick(2)
 L.execute('TERM.slots[9] = { name = "dirtmaterial", count = 5 }'); G.tick(2)
 check(f'не-станція в слоті: «{G.TEXT["status"]}»', 'Не станція' in str(G.TEXT['status']))
 L.execute('TERM.slots[9] = nil'); G.tick(2)

@@ -6,6 +6,7 @@ CraftUI = {}
 local CRAFT_SORTS = { "ready", "name" }
 local CRAFT_SORT_NAMES = { ready = "Доступні", name = "Назва" }
 local INGR = 8
+local STATION_SLOTS = 16
 
 local function copy(v)
   if type(v) ~= "table" then return v end
@@ -81,16 +82,16 @@ end
 
 -- які групи рецептів дають станції в слотах (+ ручний крафт "plain")
 local function refreshStations()
-  -- слоти станцій = слоти 7..14 контейнера термінала (читаємо напряму, як у вікнах FU;
+  -- слоти станцій = слоти 7..22 контейнера термінала (читаємо напряму, як у вікнах FU;
   -- widget.itemGridItems у грі повертав лише перший предмет)
   local items = {}
   local term = pane.containerEntityId()
-  for i = 1, 8 do
+  for i = 1, STATION_SLOTS do
     local ok, it = pcall(world.containerItemAt, term, 6 + i)
     items[i] = (ok and type(it) == "table" and it.name) and it or nil
   end
   local key = {}
-  for i = 1, 8 do
+  for i = 1, STATION_SLOTS do
     local it = items[i]
     key[#key + 1] = it and (it.name .. (it.parameters and it.parameters.startingUpgradeStage or "")) or "-"
   end
@@ -99,7 +100,7 @@ local function refreshStations()
   self.stationKey = key
   local groups = { plain = { requiresBlueprint = true } }
   local names, bad = {}, 0
-  for i = 1, 8 do
+  for i = 1, STATION_SLOTS do
     local it = items[i]
     if it then
       local f = CraftUI.stationFilter(it)
