@@ -198,6 +198,17 @@ def assets():
             if not glob.glob(R + f'/stats/effects/*/{e}.statuseffect'): bad.append((p, e))
     return not bad, bad
 case('Ресурси: JSON, шляхи, рецепти, ефекти', assets)
+def grids():
+    import json, glob
+    R = os.path.normpath(os.path.join(HERE, '..', 'UltimateDrones'))
+    bad = []
+    for p in glob.glob(R + '/interface/**/*.config', recursive=True):
+        g = json.load(open(p)).get('gui', {})
+        for n, w in g.items():
+            if w.get('type') == 'itemgrid' and n not in ('itemGrid', 'itemGrid2', 'outputItemGrid'):
+                bad.append((p.split('/')[-1], n))   # гра шукає колбек з такою назвою й падає
+    return not bad, bad
+case('Вікна-контейнери: лише дозволені імена itemgrid (інакше гра падає)', grids)
 
 print(f'\n{sum(results)}/{len(results)} сценаріїв пройдено')
 sys.exit(0 if all(results) else 1)

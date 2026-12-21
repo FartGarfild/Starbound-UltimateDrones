@@ -73,7 +73,7 @@ end
 
 function CraftUI.showMode()
   local craft = self.mode == "craft"
-  for _, w in ipairs({ "stations", "stLbl", "selName", "x1", "x10", "xmax", "money", "planLbl" }) do widget.setVisible(w, craft) end
+  for _, w in ipairs({ "itemGrid2", "stLbl", "selName", "x1", "x10", "xmax", "money", "planLbl" }) do widget.setVisible(w, craft) end
   for i = 0, INGR - 1 do widget.setVisible("g" .. i, craft); widget.setVisible("gc" .. i, craft) end
   for _, w in ipairs({ "itemGrid", "bufLbl", "help", "dump" }) do widget.setVisible(w, not craft) end
   widget.setText("modeBtn", craft and "Склад" or "Крафт")
@@ -81,7 +81,7 @@ end
 
 -- які групи рецептів дають станції в слотах (+ ручний крафт "plain")
 local function refreshStations()
-  local items = widget.itemGridItems("stations") or {}
+  local items = widget.itemGridItems("itemGrid2") or {}
   local key = {}
   for i = 1, 8 do
     local it = items[i]

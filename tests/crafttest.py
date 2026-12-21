@@ -175,7 +175,7 @@ UENV.pane = { containerEntityId = function() return 50 end, dismiss = function()
 UENV.require = function(p) loadInto(p, UENV) end
 UENV.widget = { setText = function(n, t) TEXT[n] = t end, setItemSlotItem = function(n, it) SLOTS[n] = it end,
   getText = function(n) return SEARCH or "" end, setVisible = function(n, v) VIS[n] = v end, active = function(n) return true end,
-  itemGridItems = function(n) if n == "stations" then local o = {} for s = 7, 14 do o[#o + 1] = TERM.slots[s] or false end
+  itemGridItems = function(n) if n == "itemGrid2" then local o = {} for s = 7, 14 do o[#o + 1] = TERM.slots[s] or false end
       for i = 1, #o do if o[i] == false then o[i] = nil end end return o end return {} end }
 local function count() local s = 0 for _, n in pairs(INV) do s = s + n end return s end
 UENV.player = { id = function() return 1 end,
@@ -202,9 +202,9 @@ def shown():
     return out
 G.tick(6)
 check('склад працює як і раніше (вугілля в списку)', any(G.SLOTS['i%d'%i] and G.SLOTS['i%d'%i].name=='coalore' for i in range(54)))
-check('у режимі складу видно буфер, станції сховані', G.VIS['itemGrid'] and not G.VIS['stations'])
+check('у режимі складу видно буфер, станції сховані', G.VIS['itemGrid'] and not G.VIS['itemGrid2'])
 G.UENV.onMode(); G.tick(2)
-check(f'режим крафту: станції видно, буфер сховано, кнопка «{G.TEXT["modeBtn"]}»', G.VIS['stations'] and not G.VIS['itemGrid'] and G.TEXT['modeBtn']=='Склад')
+check(f'режим крафту: станції видно, буфер сховано, кнопка «{G.TEXT["modeBtn"]}»', G.VIS['itemGrid2'] and not G.VIS['itemGrid'] and G.TEXT['modeBtn']=='Склад')
 s = shown()
 check(f'без станцій — лише ручний крафт, відомі креслення, спершу доступні: {s}', s == [('pixelthing','2'), ('torch','5')])
 # станції в слотах
