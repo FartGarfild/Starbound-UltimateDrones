@@ -322,6 +322,42 @@ G.UENV.onCraft1()
 L.execute('C1.slots[0] = nil; for s = 1, 15 do C1.slots[s] = nil end')
 G.UENV.onCraft1(); G.tick(4)
 check(f'руду забрали посеред крафту: «{G.TEXT["status"]}», нічого не зникло (вугілля {G.total("coalore")})', ('Не вийшло' in str(G.TEXT['status']) or 'Зупинено' in str(G.TEXT['status'])) and G.total('coalore') == 47 and 'steelplate' not in G.INV)
+
+# ================= категорії =================
+L.execute(r"""
+TYPES = { ironbar = "generic", steelbar = "generic", steelplate = "generic", torch = "object", lamp = "object",
+  sword = "activeitem", helmet = "headarmor", pick = "miningtool", dirtmaterial = "material", soup = "consumable", ironore = "generic", coalore = "generic" }
+root.itemType = function(n) return TYPES[n] or "generic" end
+CATS.ironbar = "craftingMaterial"; CATS.steelbar = "craftingMaterial"; CATS.torch = "light"; CATS.lamp = "light"
+CATS.sword = "broadsword"; CATS.helmet = "headarmour"; CATS.pick = "Tool"; CATS.soup = "preparedFood"; CATS.ironore = "ore"
+""")
+B = {n: G.UENV.SmartTermBucket(n, L.table_from({'category': c})) for n, c in
+     [('sword','broadsword'),('helmet','headarmour'),('pick','Tool'),('ironbar','craftingMaterial'),('dirtmaterial','block'),
+      ('torch','light'),('soup','preparedFood'),('ironore','ore')]}
+check(f'категорії предметів: {B}', B == {'sword':'weapon','helmet':'armor','pick':'tool','ironbar':'res','dirtmaterial':'build','torch':'furn','soup':'food','ironore':'res'})
+# FU-шні нестандартні категорії
+B2 = {c: G.UENV.SmartTermBucket('x', L.table_from({'category': c})) for c in ['swtjc_ewg_battleRifle','Rapier','eppAugment','enviroProtectionPack','^orange;Centrifuge^reset;','seed','decorative','storage']}
+L.execute('TYPES.x = "activeitem"')
+B2['swtjc_ewg_battleRifle'] = G.UENV.SmartTermBucket('x', L.table_from({'category': 'swtjc_ewg_battleRifle'}))
+B2['Rapier'] = G.UENV.SmartTermBucket('x', L.table_from({'category': 'Rapier'}))
+check(f'нестандартні категорії FU: {B2}', B2['swtjc_ewg_battleRifle']=='weapon' and B2['Rapier']=='weapon' and B2['eppAugment']=='armor' and B2['enviroProtectionPack']=='armor' and B2['seed']=='food' and B2['decorative']=='furn' and B2['storage']=='furn')
+# вкладки у вікні: крафт (сітка 45); скрипт заново, щоб кеш назв/категорій зібрався з новими типами
+L.execute('loadInto("/interface/smartdrones/terminal_ui.lua", UENV)')
+G.UENV.init(); G.UENV.onMode(); G.tick(4)
+check('сітка крафт-термінала — 45 слотів (5 рядів під вкладками)', 'i44' in pane['gui'] and 'i45' not in pane['gui'])
+allr = [x[0] for x in shown()]
+G.UENV.onTab('tab_res'); G.tick(1)
+res = [x[0] for x in shown()]
+check(f'вкладка «Ресур»: {res} (з {len(allr)})', {'ironbar','steelbar'} <= set(res) and 'lamp' not in res and 'torch' not in res and '^#ffd24a;' in str(G.TEXT['tab_res']))
+G.UENV.onTab('tab_furn'); G.tick(1)
+check(f'вкладка «Меблі»: {[x[0] for x in shown()]}', set(x[0] for x in shown()) <= {'torch','lamp'} and len(shown()) >= 1)
+G.UENV.onTab('tab_all'); G.tick(1)
+check('вкладка «Усі» повертає все', [x[0] for x in shown()] == allr)
+# склад теж фільтрується
+G.UENV.onMode(); G.UENV.onTab('tab_res'); G.tick(2)
+st = [x[0] for x in shown()]
+check(f'склад, вкладка «Ресур»: {st}', 'coalore' in st and 'torch' not in st and 'lamp' not in st)
+G.UENV.onTab('tab_all')
 cbs = {w[k] for w in pane['gui'].values() for k in ('callback','rightClickCallback','enterKey','escapeKey') if k in w}
 check('усі колбеки крафт-вікна є в скриптах', all(G.UENV[c] is not None for c in cbs) and set(pane['scriptWidgetCallbacks']) >= cbs)
 print('\nУСЕ ГАРАЗД' if ok else '\nЄ ПОМИЛКИ')

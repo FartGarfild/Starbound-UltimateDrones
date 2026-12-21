@@ -29,6 +29,45 @@ local function lower(s)
 end
 
 local infoCache = {}
+-- ---- категорії (вкладки): за типом предмета гри + словами в його category ----
+SmartTermBuckets = { "all", "weapon", "armor", "tool", "res", "build", "furn", "food", "other" }
+SmartTermBucketNames = { all = "Усі", weapon = "Зброя", armor = "Броня", tool = "Інстр", res = "Ресур",
+  build = "Будів", furn = "Меблі", food = "Їжа", other = "Інше" }
+local function has(s, words)
+  for _, w in ipairs(words) do if s:find(w, 1, true) then return true end end
+  return false
+end
+local WEAPON = { "sword", "axe", "dagger", "spear", "hammer", "mace", "whip", "fist", "boomerang", "chakram", "bow",
+  "staff", "wand", "rifle", "pistol", "shotgun", "launcher", "gun", "weapon", "rapier", "katana", "scythe", "magnorb",
+  "minigun", "cannon", "striker", "shield", "grenade", "throwable", "flail", "lance", "glaive", "sabre", "saber" }
+local ARMOR = { "armour", "armor", "wear", "augment", "protectionpack", "collar" }
+local TOOL = { "tool", "fishing", "detector", "hookshot", "translocator", "injector", "manipulator", "laser", "flashlight", "upgrader", "console" }
+local FOOD = { "food", "drink", "seed", "ingredient", "produce", "egg", "medic", "farm" }
+local BUILD = { "block", "platform", "material", "liquid", "tile" }
+local FURN = { "decor", "furniture", "light", "storage", "door", "wire", "crafting", "trap", "spawner", "teleport",
+  "container", "station", "terraformer", "pot", "bed", "breakable", "lamp", "sign", "fridge", "extract", "centrifuge" }
+local RES = { "craftingmaterial", "rawmaterial", "resource", "currency", "ore", "bar", "fuel", "component", "refined" }
+
+function SmartTermBucket(name, cfg)
+  local cat = string.lower(tostring(cfg.category or "")):gsub("%^[^;]*;", "")
+  local ok, typ = pcall(root.itemType, name)
+  typ = ok and typ or ""
+  if has(cat, FOOD) or typ == "consumable" then return "food" end
+  if typ:find("armor", 1, true) or has(cat, ARMOR) then return "armor" end
+  if typ:find("tool", 1, true) or typ == "flashlight" then return "tool" end
+  if typ == "material" then return "build" end
+  if has(cat, RES) or typ == "liquid" or typ == "currency" or typ == "coin" then return "res" end
+  if typ == "activeitem" or typ == "thrownitem" or typ == "" then
+    if has(cat, TOOL) then return "tool" end
+    if has(cat, WEAPON) then return "weapon" end
+  end
+  if has(cat, BUILD) then return "build" end
+  if typ == "object" or has(cat, FURN) then return "furn" end
+  if typ == "activeitem" or typ == "thrownitem" then return "weapon" end
+  if typ == "generic" and (cat == "" or cat == "craftingmaterial") then return "res" end
+  return "other"
+end
+
 local function info(name)
   local c = infoCache[name]
   if c then return c end
@@ -39,6 +78,7 @@ local function info(name)
     category = tostring(cfg.category or ""),
     maxStack = cfg.maxStack or 1000
   }
+  c.bucket = SmartTermBucket(name, cfg)
   infoCache[name] = c
   return c
 end
@@ -83,9 +123,11 @@ end
 local function filtered()
   local out = {}
   local q = lower(self.query or "")
+  local cat = self.cat or "all"
   for _, it in ipairs(self.items or {}) do
     local inf = info(it.name)
-    if q == "" or lower(inf.label):find(q, 1, true) or lower(it.name):find(q, 1, true) then
+    if (cat == "all" or inf.bucket == cat)
+      and (q == "" or lower(inf.label):find(q, 1, true) or lower(it.name):find(q, 1, true)) then
       out[#out + 1] = it
     end
   end
@@ -118,6 +160,20 @@ local function draw()
   end
 end
 
+-- вкладки категорій (лише якщо вони є у вікні)
+function drawTabs()
+  for _, b in ipairs(SmartTermBuckets) do
+    pcall(widget.setText, "tab_" .. b, (b == self.cat and "^#ffd24a;" or "") .. SmartTermBucketNames[b])
+  end
+end
+
+function onTab(name)
+  self.cat = name:gsub("^tab_", "")
+  self.page = 1
+  drawTabs()
+  draw()
+end
+
 local function ask(msg, ...)
   if self.busy then return nil end
   self.busy = true
@@ -134,6 +190,11 @@ function init()
   self.pending = nil
   self.busy = false
   self.mode = "store"
+  self.cat = "all"
+  -- у крафт-термінала сітка на 5 рядів (зверху вкладки категорій)
+  local rows = config and config.getParameter and config.getParameter("gridRows")
+  if rows then PER_PAGE = COLS * rows end
+  drawTabs()
   -- крафт-термінал: той самий склад + вкладка крафту (craft_ui.lua)
   local isCraft = config and config.getParameter and config.getParameter("craftTerminal")
   if not isCraft then

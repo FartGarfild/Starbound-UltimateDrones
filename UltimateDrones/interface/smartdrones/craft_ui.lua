@@ -309,7 +309,9 @@ local function recipeList()
         seen[r] = true
         if usable(r) then
           local inf = Term.info(r.o)
-          if q == "" or Term.lower(inf.label):find(q, 1, true) or Term.lower(r.o):find(q, 1, true) then
+          local cat = self.cat or "all"
+          if (cat == "all" or inf.bucket == cat)
+            and (q == "" or Term.lower(inf.label):find(q, 1, true) or Term.lower(r.o):find(q, 1, true)) then
             out[#out + 1] = { r = r, n = times(r, have), label = inf.label }
           end
         end
