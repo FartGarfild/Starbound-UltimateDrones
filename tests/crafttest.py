@@ -175,8 +175,8 @@ UENV.pane = { containerEntityId = function() return 50 end, dismiss = function()
 UENV.require = function(p) loadInto(p, UENV) end
 UENV.widget = { setText = function(n, t) TEXT[n] = t end, setItemSlotItem = function(n, it) SLOTS[n] = it end,
   getText = function(n) return SEARCH or "" end, setVisible = function(n, v) VIS[n] = v end, active = function(n) return true end,
-  itemGridItems = function(n) if n == "itemGrid2" then local o = {} for s = 7, 14 do o[#o + 1] = TERM.slots[s] or false end
-      for i = 1, #o do if o[i] == false then o[i] = nil end end return o end return {} end }
+  -- як у грі: повертає лише перший предмет (так поводився itemGridItems у гравця)
+  itemGridItems = function(n) for s = 7, 14 do if TERM.slots[s] then return { TERM.slots[s] } end end return {} end }
 local function count() local s = 0 for _, n in pairs(INV) do s = s + n end return s end
 UENV.player = { id = function() return 1 end,
   swapSlotItem = function() return SWAP end, setSwapSlotItem = function(it) SWAP = it end,
@@ -208,7 +208,7 @@ check(f'режим крафту: станції видно, буфер схов�
 s = shown()
 check(f'без станцій — лише ручний крафт, відомі креслення, спершу доступні: {s}', s == [('pixelthing','2'), ('torch','5')])
 # станції в слотах
-L.execute('TERM.slots[7] = { name = "furnace", count = 1 }; TERM.slots[8] = { name = "anvilthing", count = 1 }')
+L.execute('TERM.slots[7] = { name = "furnace", count = 1 }; TERM.slots[12] = { name = "anvilthing", count = 1 }')
 G.tick(2)
 s = shown()
 check(f'піч I + ковадло (без креслень): {s}', dict(s) == {'torch':'5','pixelthing':'2','ironbar':'4','freeplate':'999'} and 'steelbar' not in dict(s))

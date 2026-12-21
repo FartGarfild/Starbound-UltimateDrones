@@ -81,7 +81,14 @@ end
 
 -- які групи рецептів дають станції в слотах (+ ручний крафт "plain")
 local function refreshStations()
-  local items = widget.itemGridItems("itemGrid2") or {}
+  -- слоти станцій = слоти 7..14 контейнера термінала (читаємо напряму, як у вікнах FU;
+  -- widget.itemGridItems у грі повертав лише перший предмет)
+  local items = {}
+  local term = pane.containerEntityId()
+  for i = 1, 8 do
+    local ok, it = pcall(world.containerItemAt, term, 6 + i)
+    items[i] = (ok and type(it) == "table" and it.name) and it or nil
+  end
   local key = {}
   for i = 1, 8 do
     local it = items[i]
