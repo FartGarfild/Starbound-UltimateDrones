@@ -248,6 +248,77 @@ check(f'інгредієнти зникли між оновленнями: ні�
 # без списку рецептів
 L.execute('NO_INDEX = true'); G.UENV.init(); G.UENV.onMode(); G.tick(2)
 check(f'без списку рецептів — підказка: «{G.TEXT["status"]}»', 'make_recipe_index' in str(G.TEXT['status']))
+
+# ================= багатоступеневий крафт =================
+INDEX2 = {"recipes": [
+  {"o": "ironbar", "c": 1, "i": [["ironore", 2]], "g": ["furnace"]},
+  {"o": "steelbar", "c": 1, "i": [["ironbar", 1], ["coalore", 1]], "g": ["furnace2"]},
+  {"o": "steelplate", "c": 1, "i": [["steelbar", 2], ["coalore", 1]], "g": ["furnace2"]},
+  {"o": "torch", "c": 4, "i": [["coalore", 1], ["plantfibre", 1]], "g": ["plain"]},
+  {"o": "lamp", "c": 1, "i": [["torch", 1], ["ironbar", 1]], "g": ["plain"]},
+  {"o": "aaa", "c": 1, "i": [["bbb", 1]], "g": ["plain"]},
+  {"o": "bbb", "c": 1, "i": [["aaa", 1]], "g": ["plain"]},
+  {"o": "cyc", "c": 1, "i": [["aaa", 1]], "g": ["plain"]},
+  {"o": "gem", "c": 1, "i": [["unobtainium", 1]], "g": ["nostation"]},
+  {"o": "gem", "c": 1, "i": [["coalore", 3]], "g": ["plain"]},
+  {"o": "ring", "c": 1, "i": [["gem", 1]], "g": ["plain"]},
+] + [{"o": f"l{k}", "c": 1, "i": [[f"l{k+1}" if k < 8 else "coalore", 1]], "g": ["plain"]} for k in range(1, 9)]}
+G.INDEX = L.table_from(INDEX2, recursive=True)
+L.execute(r"""
+NO_INDEX = false
+for s = 0, 15 do HUB.slots[s] = nil; C1.slots[s] = nil end
+HUB.slots[0] = { name = "coalore", count = 3 }
+C1.slots[0] = { name = "ironore", count = 9 }; C1.slots[1] = { name = "plantfibre", count = 5 }
+TERM.slots[7] = { name = "furnace", count = 1, parameters = { startingUpgradeStage = 2 } }
+TERM.slots[8] = nil
+INV = {}; PIXELS = 0
+KNOWN = setmetatable({}, { __index = function() return true end })
+""")
+G.UENV.init(); G.UENV.onMode(); G.tick(4)
+def pick(name):
+    names = [x[0] for x in shown()]
+    G.UENV.onItem('i%d' % names.index(name)); G.tick(1)
+pick('steelplate')
+check(f'сталева пластина: план «{G.TEXT["planLbl"]}», залізний злиток — помаранчевий: {G.TEXT["gc0"]}',
+      'Спершу' in str(G.TEXT['planLbl']) and 'ironbar x2' in str(G.TEXT['planLbl']) and 'steelbar x2' in str(G.TEXT['planLbl']) and '^orange;' in str(G.TEXT['gc0']))
+G.UENV.onCraft1(); G.tick(2)
+check(f'перше натискання — лише показ плану: «{G.TEXT["status"]}», нічого не взято (руда {G.total("ironore")})', 'Натисни ще раз' in str(G.TEXT['status']) and G.total('ironore') == 9)
+G.UENV.onCraft1(); G.tick(4)
+check(f'друге — крафт: пластина в інвентарі {G.INV["steelplate"] if "steelplate" in G.INV else 0}, руда 9->{G.total("ironore")}, вугілля 3->{G.total("coalore")}, злитків у скринях {G.total("ironbar")}+{G.total("steelbar")}',
+      G.INV['steelplate'] == 1 and G.total('ironore') == 5 and G.total('coalore') == 0 and G.total('ironbar') == 0 and G.total('steelbar') == 0)
+# спільний інгредієнт: вугілля потрібне і в пластині, і в сталі -> рахується один раз
+L.execute('HUB.slots[0] = { name = "coalore", count = 2 }')
+G.tick(6); pick('steelplate')
+check(f'вугілля 2, а треба 3 (2 на сталь + 1 на пластину): «{G.TEXT["planLbl"]}»', 'Бракує' in str(G.TEXT['planLbl']) and 'Вугілля 1' in str(G.TEXT['planLbl']))
+# надлишок: лампа = смолоскип (рецепт дає 4) + залізний злиток (з руди)
+L.execute('HUB.slots[0] = { name = "coalore", count = 5 }')
+G.tick(6); pick('lamp')
+G.UENV.onCraft1(); G.UENV.onCraft1(); G.tick(4)
+check(f'лампа: зайві 3 смолоскипи лишились у скринях ({G.total("torch")}), лампа в інвентарі', G.INV['lamp'] == 1 and G.total('torch') == 3)
+# цикл
+pick('cyc')
+check(f'цикл A<->B не зависає: «{G.TEXT["planLbl"]}»', 'Бракує' in str(G.TEXT['planLbl']))
+# кілька рецептів: перший на станції, якої нема, — береться другий
+pick('ring')
+check(f'каблучка: камінь з другого рецепта (вугілля), план «{G.TEXT["planLbl"]}»', 'Спершу' in str(G.TEXT['planLbl']) and 'gem x1' in str(G.TEXT['planLbl']))
+# глибина: l1 <- l2 <- ... <- l8 <- вугілля (8 рівнів) — понад межу 6
+pick('l1')
+check(f'ланцюг глибше 6 рівнів не планується: «{G.TEXT["planLbl"]}»', 'Бракує' in str(G.TEXT['planLbl']))
+pick('l3')
+check(f'ланцюг у 6 рівнів планується: «{G.TEXT["planLbl"]}»', 'Спершу' in str(G.TEXT['planLbl']))
+# x10 при ресурсах на менше: робить скільки можна
+L.execute('for s = 0, 15 do C1.slots[s] = nil end; C1.slots[0] = { name = "ironore", count = 6 }; HUB.slots[0] = { name = "coalore", count = 50 }')
+L.execute('INV = {}')
+G.tick(6); pick('steelbar')
+G.UENV.onCraft10(); G.UENV.onCraft10(); G.tick(4)
+check(f'x10 сталі, а руди на 3: зроблено {G.INV["steelbar"] if "steelbar" in G.INV else 0}', G.INV['steelbar'] == 3 and G.total('ironore') == 0)
+# зупинка посередині: між планом і виконанням руду забрали
+L.execute('C1.slots[0] = { name = "ironore", count = 4 }; INV = {}')
+G.tick(6); pick('steelplate')
+G.UENV.onCraft1()
+L.execute('C1.slots[0] = nil; for s = 1, 15 do C1.slots[s] = nil end')
+G.UENV.onCraft1(); G.tick(4)
+check(f'руду забрали посеред крафту: «{G.TEXT["status"]}», нічого не зникло (вугілля {G.total("coalore")})', ('Не вийшло' in str(G.TEXT['status']) or 'Зупинено' in str(G.TEXT['status'])) and G.total('coalore') == 47 and 'steelplate' not in G.INV)
 cbs = {w[k] for w in pane['gui'].values() for k in ('callback','rightClickCallback','enterKey','escapeKey') if k in w}
 check('усі колбеки крафт-вікна є в скриптах', all(G.UENV[c] is not None for c in cbs) and set(pane['scriptWidgetCallbacks']) >= cbs)
 print('\nУСЕ ГАРАЗД' if ok else '\nЄ ПОМИЛКИ')

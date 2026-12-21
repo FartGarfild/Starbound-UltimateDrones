@@ -64,6 +64,32 @@ function init()
     end
     return { times = times }
   end)
+  -- багатоступеневий крафт: кроки по черзі (спершу проміжні, останній — те, що просив гравець).
+  -- Проміжні результати кладуться в мережу; якщо крок не вдався — зупинка, зроблене лишається в скринях.
+  -- step = { i = {{назва, кількість}...}, t = разів, o = назва результату, c = скільки за раз, p = параметри }
+  message.setHandler("smartTerm_craftPlan", function(_, _, steps)
+    if not ensure() or type(steps) ~= "table" or #steps == 0 then return { done = 0, failed = 1 } end
+    for k, st in ipairs(steps) do
+      local taken, okStep = {}, true
+      for _, inp in ipairs(st.i or {}) do
+        local need = inp[2] * st.t
+        local got = self.term:take({ name = inp[1] }, need)
+        if got then table.insert(taken, got) end
+        if not got or got.count < need then okStep = false break end
+      end
+      if not okStep then
+        for _, g in ipairs(taken) do self.term:put(g) end
+        return { done = k - 1, failed = k }
+      end
+      if k < #steps then
+        local out = { name = st.o, count = (st.c or 1) * st.t, parameters = st.p }
+        local rest = self.term:put(out)
+        if rest then world.spawnItem(rest, entity.position()) end
+      end
+    end
+    local last = steps[#steps]
+    return { done = #steps, times = last.t }
+  end)
   -- інвентар гравця повний: гра кинула результат під ноги — підібрати й покласти в мережу
   message.setHandler("smartTerm_rescue", function(_, _, name, count, pos)
     if not ensure() or not world.itemDropQuery or not world.takeItemDrop then return 0 end
