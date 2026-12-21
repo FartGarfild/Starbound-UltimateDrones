@@ -204,7 +204,7 @@ function M.hasLineOfSight(a, b)
   return true
 end
 
--- вільна точка в повітрі з чистою лінією на ціль; ближче до дрона й згори — краще
+-- вільна точка в повітрі з чистою лінією на ціль; ближче до дрона й згори - краще
 function M.findFirePos(s, tpos)
   local pos = mcontroller.position()
   local radii = { s.cfg.keepDistance, s.cfg.keepDistance * 0.6, 3, 1.8 }

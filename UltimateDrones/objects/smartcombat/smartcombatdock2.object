@@ -8,7 +8,7 @@
   "price": 1000,
   "printable": false,
   "race": "generic",
-  "description": "Док на 4 бойових дронів, радіус 600. Здобич і пікселі — у сховище.",
+  "description": "Док на 4 бойових дронів, радіус 600. Здобич і пікселі - у сховище.",
   "shortdescription": "Бойовий док дронів II",
   "learnBlueprintsOnPickup": [
     "smartcombatdock3"

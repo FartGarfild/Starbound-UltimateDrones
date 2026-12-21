@@ -151,7 +151,7 @@ function SmartDroneHome:stepScanBlocks(n)
     if not sc.block then
       local bi, bj = ringCell(sc.r, sc.i)
       local x0, y0 = sc.ox + bi * BLOCK - BLOCK // 2, sc.oy + bj * BLOCK - BLOCK // 2
-      -- найближча до центру точка блока: якщо вона поза радіусом — пропускаємо блок
+      -- найближча до центру точка блока: якщо вона поза радіусом - пропускаємо блок
       local nx = math.max(x0, math.min(sc.ox, x0 + BLOCK)) - sc.ox
       local ny = math.max(y0, math.min(sc.oy, y0 + BLOCK)) - sc.oy
       if nx * nx + ny * ny > R * R or y0 + BLOCK < 0 then
@@ -308,7 +308,7 @@ function SmartDroneHome:onRelease(id, tile, bad)
   if bad then self.bad[key] = self.t end
 end
 
--- один загиблий монстр — один збирач
+-- один загиблий монстр - один збирач
 function SmartDroneHome:onClaimLoot(id, mobId)
   if not self.drones[id] or mobId == nil then return false end
   for k, t in pairs(self.lootClaims) do

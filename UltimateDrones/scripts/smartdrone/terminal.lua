@@ -1,5 +1,5 @@
--- Smart Drones: термінал складу — спільний вміст мережі станції.
--- Мережа = сховище станції + скрині біля маркерів «Куди» в її логістичному радіусі
+-- Smart Drones: термінал складу - спільний вміст мережі станції.
+-- Мережа = сховище станції + скрині біля маркерів 'Куди' в її логістичному радіусі
 -- (ті самі, куди розкладають сортувальники). Предмети показуються разом, як у Refined Storage.
 require "/scripts/smartdrone/logistics.lua"
 
@@ -22,7 +22,7 @@ local function copy(v)
   return r
 end
 
--- однакові предмети з однаковими параметрами — одна позиція
+-- однакові предмети з однаковими параметрами - одна позиція
 local function sameParams(a, b)
   local function empty(p) return p == nil or (type(p) == "table" and next(p) == nil) end
   if empty(a) and empty(b) then return true end
@@ -75,7 +75,7 @@ function SmartDroneTerminal:refresh()
   local L = SmartDroneLogistics.new({ dockId = hub, getPos = function() return hubPos end, cfg = self.logCfg })
   L:scan()
   self.logistics = L
-  table.insert(self.containers, hub)                 -- сховище станції — перше
+  table.insert(self.containers, hub)                 -- сховище станції - перше
   for _, c in ipairs(L.chests) do
     if c.id ~= self.selfId then table.insert(self.containers, c.id) end
   end

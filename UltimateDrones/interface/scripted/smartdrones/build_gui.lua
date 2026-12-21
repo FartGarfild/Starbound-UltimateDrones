@@ -1,4 +1,4 @@
--- Smart Drones: вікно «Будівництво» — фігура, режим шарів, блоки, старт/стоп.
+-- Smart Drones: вікно 'Будівництво' - фігура, режим шарів, блоки, старт/стоп.
 -- Завдання зберігається в персонажі (player property "smartdrones_build"),
 -- рюкзак-будівельник читає його й віддає статус повідомленням "smartDrone_buildStatus".
 require "/scripts/smartdrone/buildshape.lua"
@@ -6,7 +6,7 @@ local PROPERTY = "smartdrones_build"
 
 local SHAPE_NAMES = { fill = "Суцільна (стіна / підлога)", frame = "Рамка по контуру", room = "Кімната" }
 local SHAPE_INFO = {
-  fill = "^gray;Заповнює весь прямокутник. Висота 1 — підлога, ширина 1 — стіна.",
+  fill = "^gray;Заповнює весь прямокутник. Висота 1 - підлога, ширина 1 - стіна.",
   frame = "^gray;Лише контур прямокутника.",
   room = "^gray;Стіни, підлога й стеля спереду + суцільний фон усередині."
 }
@@ -43,7 +43,7 @@ local function save()
   player.setProperty(PROPERTY, self.job)
 end
 
--- змінили налаштування під час будівництва — перепланувати (поставлене лишається)
+-- змінили налаштування під час будівництва - перепланувати (поставлене лишається)
 local function touch()
   if self.job.active then
     self.job.id = (self.job.id or 0) + 1
@@ -55,7 +55,7 @@ local function refresh()
   local j = self.job
   if j.a and j.b then
     local r = SmartBuildShape.rect(j.a, j.b)
-    widget.setText("corners", string.format("Кут 1: %d, %d   Кут 2: %d, %d   ^#ffd24a;%d × %d",
+    widget.setText("corners", string.format("Кут 1: %d, %d   Кут 2: %d, %d   ^#ffd24a;%d x %d",
       j.a[1], j.a[2], j.b[1], j.b[2], r.x1 - r.x0 + 1, r.y1 - r.y0 + 1))
   else
     widget.setText("corners", string.format("Кут 1: %s   Кут 2: %s",
@@ -65,7 +65,7 @@ local function refresh()
   widget.setText("shape", SHAPE_NAMES[j.shape])
   widget.setText("shapeinfo", SHAPE_INFO[j.shape])
   widget.setText("layers", LAYER_NAMES[j.layers])
-  widget.setText("door", j.shape == "room" and (j.door and "Так (3 тайли зліва)" or "Ні") or "—")
+  widget.setText("door", j.shape == "room" and (j.door and "Так (3 тайли зліва)" or "Ні") or "-")
   widget.setItemSlotItem("slot_fg", j.fgItem and { name = j.fgItem, count = 1 } or nil)
   widget.setItemSlotItem("slot_bg", j.bgItem and { name = j.bgItem, count = 1 } or nil)
   widget.setText("name_fg", itemName(j.fgItem))
@@ -88,7 +88,7 @@ end
 
 local function showStatus(s)
   if not self.job.active then
-    widget.setText("status", "^gray;Не будується. Натисни «Будувати».")
+    widget.setText("status", "^gray;Не будується. Натисни 'Будувати'.")
     widget.setText("status2", "")
     return
   end
@@ -120,7 +120,7 @@ local function showStatus(s)
   if (s.failed or 0) > 0 then
     extra[#extra + 1] = string.format("^orange;Не ставиться: %d^reset;", s.failed)
   end
-  widget.setText("status2", table.concat(extra, " · "))
+  widget.setText("status2", table.concat(extra, " | "))
 end
 
 function init()

@@ -1,4 +1,4 @@
--- Smart Drones: інструмент будівника — ставить два кути завдання й малює контур.
+-- Smart Drones: інструмент будівника - ставить два кути завдання й малює контур.
 require "/scripts/smartdrone/buildshape.lua"
 local PROPERTY = "smartdrones_build"
 
@@ -23,7 +23,7 @@ function activate(fireMode, shiftHeld)
   local j = loadJob()
   local t = tileAt(activeItem.ownerAimPosition())
   if fireMode == "primary" then j.a = t else j.b = t end
-  -- нові кути — нове завдання; будівництво зупиняється, поки не натиснеш «Будувати»
+  -- нові кути - нове завдання; будівництво зупиняється, поки не натиснеш 'Будувати'
   j.active = false
   j.id = nil
   player.setProperty(PROPERTY, j)

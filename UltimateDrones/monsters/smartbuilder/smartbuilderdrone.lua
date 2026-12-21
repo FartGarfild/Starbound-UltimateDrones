@@ -2,7 +2,7 @@
 -- Бере в рюкзака тайл (смартфон гравця тримає завдання), бере блоки з інвентаря гравця,
 -- летить і ставить. Нічого не ламає: зайнятий тайл просто пропускається.
 -- Стани: idle -> requesting -> (fetch) -> place -> idle; returning (віддати залишок блоків);
--- tequila — гравець довго не рухається: сісти на землю поруч і пити текілу (окрема анімація)
+-- tequila - гравець довго не рухається: сісти на землю поруч і пити текілу (окрема анімація)
 require "/scripts/smartdrone/rescue.lua"
 
 local DEFAULTS = {
@@ -36,7 +36,7 @@ function init()
   self.kind = config.getParameter("droneKind", 1)
   self.state = "idle"
   self.tile = nil
-  self.carried = nil          -- { [назва блока] = кількість } — може нести кілька видів одразу
+  self.carried = nil          -- { [назва блока] = кількість } - може нести кілька видів одразу
   self.jobTimer = 0
   self.placeTimer = 0
   self.taskTime = 0

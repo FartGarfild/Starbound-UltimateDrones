@@ -9,7 +9,7 @@
   "price": 1200,
   "printable": false,
   "race": "generic",
-  "description": "4 вантажних дронів возять усе з маркерів «Звідки» (до 600) сюди; сортувальники — у «Куди».",
+  "description": "4 вантажних дронів возять усе з маркерів 'Звідки' (до 600) сюди; сортувальники - у 'Куди'.",
   "shortdescription": "Логістична станція II",
   "learnBlueprintsOnPickup": [
     "smartlogisticshub3"

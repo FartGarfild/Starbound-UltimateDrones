@@ -1,7 +1,7 @@
 -- Smart Drones: де лежать додаткові модулі рюкзака.
 -- Гра не зберегла параметр smartModules на самому рюкзаку (лог: "module slot 1 not saved"),
 -- тому модулі зберігаються в персонажі (player property), окремо для кожного виду рюкзака
--- (шахтарський / бойовий / комбо / будівельний; рівень не важливий — апгрейд їх не губить).
+-- (шахтарський / бойовий / комбо / будівельний; рівень не важливий - апгрейд їх не губить).
 SmartDroneModStore = {}
 local PROPERTY = "smartdrones_modules"
 
@@ -12,7 +12,7 @@ local function copy(v)
   return r
 end
 
--- порожня таблиця parameters може стати JSON-масивом "[]" — такі не зберігаємо
+-- порожня таблиця parameters може стати JSON-масивом "[]" - такі не зберігаємо
 function SmartDroneModStore.clean(item)
   if type(item) ~= "table" or type(item.name) ~= "string" then return nil end
   local out = { name = item.name, count = 1 }

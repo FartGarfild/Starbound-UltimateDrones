@@ -1,5 +1,5 @@
 -- Smart Drones: вантажні рейси логістичної станції (хаба).
--- Знає точки «Звідки» (реєстр у властивості світу), видає дронам рейси,
+-- Знає точки 'Звідки' (реєстр у властивості світу), видає дронам рейси,
 -- пам'ятає, де було порожньо, і за потреби тримає джерела завантаженими.
 require "/scripts/smartdrone/sources.lua"
 
@@ -21,7 +21,7 @@ function SmartDroneTransport.new(o)
   tr.getPos = o.getPos
   tr.radius = o.radius or 300
   tr.cfg = o.cfg or {}
-  tr.destPositions = o.destPositions      -- function() -> позиції скринь «Куди» біля хаба
+  tr.destPositions = o.destPositions      -- function() -> позиції скринь 'Куди' біля хаба
   tr.t = 0
   tr.refresh = 0
   tr.keepTimer = 0
@@ -81,7 +81,7 @@ function SmartDroneTransport:requestJob(droneId)
   return { pos = best.pos, avoid = avoid }
 end
 
--- звіт дрона: скільки забрав; "gone" — маркера там уже немає
+-- звіт дрона: скільки забрав; "gone" - маркера там уже немає
 function SmartDroneTransport:visited(droneId, pos, took, gone)
   local k = key(pos)
   local s = self.sources[k]

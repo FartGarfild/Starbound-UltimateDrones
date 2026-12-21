@@ -1,4 +1,4 @@
--- Smart Drones: шахтарська станція (параметри — /smartdrones.config + пульт)
+-- Smart Drones: шахтарська станція (параметри - /smartdrones.config + пульт)
 require "/scripts/smartdrone/entry.lua"
 
 function init()
@@ -10,7 +10,7 @@ function update(dt)
 end
 
 function die()
-  SmartDroneEntry.stop(self.st, true)    -- розібрали: речі дронів — гравцеві
+  SmartDroneEntry.stop(self.st, true)    -- розібрали: речі дронів - гравцеві
 end
 
 function uninit()

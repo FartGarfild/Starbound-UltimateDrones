@@ -1,4 +1,4 @@
--- Smart Drones: комбінований рюкзак (параметри — /smartdrones.config + пульт)
+-- Smart Drones: комбінований рюкзак (параметри - /smartdrones.config + пульт)
 require "/scripts/smartdrone/entry.lua"
 
 function init()

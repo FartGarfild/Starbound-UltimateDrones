@@ -110,7 +110,7 @@ check('скрипт контуру існує й підключений до і�
 # кути з інструмента потрапляють у вікно
 G.PROPS['smartdrones_build'] = L.table_from({'a': L.table_from([140, 100]), 'b': L.table_from([151, 107]), 'active': False})
 G.update(0.6)
-check(f'вікно підхопило кути з інструмента: {text("corners")}', '140, 100' in text('corners') and '12 × 8' in text('corners'))
+check(f'вікно підхопило кути з інструмента: {text("corners")}', '140, 100' in text('corners') and '12 x 8' in text('corners'))
 
 click('shape'); s1 = G.self.job.shape
 click('shape'); s2 = G.self.job.shape

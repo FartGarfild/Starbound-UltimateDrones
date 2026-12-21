@@ -8,8 +8,8 @@
   "price": 20,
   "printable": false,
   "race": "generic",
-  "description": "Маркер «Куди»: постав біля скрині — сортувальники станцій розкладатимуть у неї предмети.",
-  "shortdescription": "Маркер «Куди»",
+  "description": "Маркер 'Куди': постав біля скрині - сортувальники станцій розкладатимуть у неї предмети.",
+  "shortdescription": "Маркер 'Куди'",
   "inventoryIcon": "smartlogisticsmarkericon.png",
   "lightColor": [
     40,

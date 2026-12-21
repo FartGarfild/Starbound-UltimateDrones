@@ -8,8 +8,8 @@
   "price": 20,
   "printable": false,
   "race": "generic",
-  "description": "Маркер «Звідки»: постав біля скрині — вантажні дрони станції забиратимуть звідти все.",
-  "shortdescription": "Маркер «Звідки»",
+  "description": "Маркер 'Звідки': постав біля скрині - вантажні дрони станції забиратимуть звідти все.",
+  "shortdescription": "Маркер 'Звідки'",
   "inventoryIcon": "smartlogisticssourceicon.png",
   "lightColor": [
     110,

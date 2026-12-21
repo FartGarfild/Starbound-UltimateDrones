@@ -1,6 +1,6 @@
 -- Smart Drones: спільний запуск "дому" для станцій і рюкзаків.
--- Базові параметри рівня — /smartdrones.config (tierKey).
--- Поверх них — налаштування персонажа з пульта (player property "smartdrones_settings").
+-- Базові параметри рівня - /smartdrones.config (tierKey).
+-- Поверх них - налаштування персонажа з пульта (player property "smartdrones_settings").
 require "/scripts/smartdrone/home.lua"
 require "/scripts/smartdrone/settings.lua"
 require "/scripts/smartdrone/logistics.lua"
@@ -55,7 +55,7 @@ function SmartDroneEntry.setOverrides(st, ov)
   return true
 end
 
--- чий персонаж задає налаштування: рюкзак — свій гравець; станція — найближчий гравець поруч
+-- чий персонаж задає налаштування: рюкзак - свій гравець; станція - найближчий гравець поруч
 local function settingsSource(st)
   if st.mode == "owner" then return entity.id() end
   if not world.playerQuery then return nil end
@@ -173,7 +173,7 @@ function SmartDroneEntry.pack(defaultType)
   return st
 end
 
--- будівельний рюкзак: дрони будують фігуру із завдання (вікно «Будівництво» в пульті)
+-- будівельний рюкзак: дрони будують фігуру із завдання (вікно 'Будівництво' в пульті)
 function SmartDroneEntry.builderPack()
   local st = SmartDroneEntry.pack("smartbuilderdrone")
   st.build = SmartDroneBuild.new({
@@ -320,7 +320,7 @@ function SmartDroneEntry.update(st, dt)
   end
 end
 
--- ефекти додаткових модулів рюкзака (модуль 1 — рідний слот, його вмикає сама гра)
+-- ефекти додаткових модулів рюкзака (модуль 1 - рідний слот, його вмикає сама гра)
 local MODULES_CATEGORY = "smartdronemodules"
 function SmartDroneEntry.applyModules(st, effects, key)
   key = key or ""
@@ -335,7 +335,7 @@ function SmartDroneEntry.applyModules(st, effects, key)
   end
 end
 
--- broken = станцію розібрали (die): речі з дронів — гравцеві, що поруч
+-- broken = станцію розібрали (die): речі з дронів - гравцеві, що поруч
 function SmartDroneEntry.stop(st, broken)
   if not st then return end
   if st.stopped then return end

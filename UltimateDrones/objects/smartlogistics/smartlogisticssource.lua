@@ -1,4 +1,4 @@
--- Smart Drones: маркер «Звідки» — реєструє себе як джерело для вантажних дронів хаба
+-- Smart Drones: маркер 'Звідки' - реєструє себе як джерело для вантажних дронів хаба
 require "/scripts/smartdrone/sources.lua"
 
 function init()

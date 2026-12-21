@@ -24,6 +24,6 @@ end
 function onToggleFill()
   local want = not self.fill
   show(want)
-  widget.setText("statusMessage", want and "^gray;Предмети без своєї скрині підуть у порожні скрині «Куди»" or "^gray;Предмети без своєї скрині лишаються тут")
+  widget.setText("statusMessage", want and "^gray;Предмети без своєї скрині підуть у порожні скрині 'Куди'" or "^gray;Предмети без своєї скрині лишаються тут")
   self.promise = world.sendEntityMessage(self.hub, "smartDrone_setHubOptions", { fillEmpty = want })
 end

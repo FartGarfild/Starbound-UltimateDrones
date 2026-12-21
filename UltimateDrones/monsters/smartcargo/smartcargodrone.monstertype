@@ -1,7 +1,7 @@
 {
   "type": "smartcargodrone",
   "shortdescription": "Вантажний дрон",
-  "description": "Возить речі з точок «Звідки» на логістичну станцію.",
+  "description": "Возить речі з точок 'Звідки' на логістичну станцію.",
   "categories": [
     "smartcargodrone"
   ],

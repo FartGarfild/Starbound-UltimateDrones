@@ -1,5 +1,5 @@
 -- Smart Drones: вантажний дрон логістичної станції (хаба).
--- Летить до точки «Звідки», забирає вміст скрині/станції біля маркера, везе в сховище хаба.
+-- Летить до точки 'Звідки', забирає вміст скрині/станції біля маркера, везе в сховище хаба.
 -- Стани: idle -> requesting -> outbound -> loading -> inbound -> unloading -> idle
 require "/scripts/smartdrone/rescue.lua"
 
@@ -17,7 +17,7 @@ local DEFAULTS = {
   tripTimeout = 240,
   unloadRetry = 2.0
 }
-local DOCK_LIKE = {   -- куди НЕ повертати і звідки брати можна (станції — так, інші хаби — ні)
+local DOCK_LIKE = {   -- куди НЕ повертати і звідки брати можна (станції - так, інші хаби - ні)
   smartlogisticshub = true, smartlogisticshub2 = true, smartlogisticshub3 = true, smartlogisticshub4 = true
 }
 
@@ -136,7 +136,7 @@ local function isContainer(id)
   return ok and type(size) == "number" and size > 0
 end
 
--- знайти маркер «Звідки» і контейнер біля нього
+-- знайти маркер 'Звідки' і контейнер біля нього
 function M.findSource(s, pos)
   local ok, markers = pcall(world.objectQuery, pos, 1.5, { name = "smartlogisticssource" })
   if not ok or not markers or #markers == 0 then return nil, "gone" end
@@ -146,7 +146,7 @@ function M.findSource(s, pos)
     local name = world.entityName(id)
     if id == marker or id == s.homeId or DOCK_LIKE[name] or name == "smartlogisticsmarker" or not isContainer(id) then return false end
     local cp = world.entityPosition(id)
-    for _, a in ipairs(s.job.avoid or {}) do        -- скриня також позначена «Куди» -> не брати
+    for _, a in ipairs(s.job.avoid or {}) do        -- скриня також позначена 'Куди' -> не брати
       local dd = world.distance(cp, a)
       if dd[1] * dd[1] + dd[2] * dd[2] < 0.25 then return false end
     end
@@ -264,7 +264,7 @@ function update(dt)
         s.state = "idle"
         s.jobTimer = 0
       end
-      -- якщо сховище хаба повне — чекаємо, поки сортувальники звільнять місце
+      -- якщо сховище хаба повне - чекаємо, поки сортувальники звільнять місце
     end
   end
 end

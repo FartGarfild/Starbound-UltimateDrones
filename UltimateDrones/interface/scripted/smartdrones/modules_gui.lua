@@ -1,6 +1,6 @@
 -- Smart Drones: вікно додаткових модулів рюкзака.
--- Модуль 1 — звичайний слот аугменту на самому рюкзаку (як у EPP).
--- Тут — додаткові модулі (кількість залежить від рівня рюкзака), зберігаються в персонажі (modstore.lua).
+-- Модуль 1 - звичайний слот аугменту на самому рюкзаку (як у EPP).
+-- Тут - додаткові модулі (кількість залежить від рівня рюкзака), зберігаються в персонажі (modstore.lua).
 require "/scripts/smartdrone/modstore.lua"
 local PACKS = {
   smartdronepack = 1, smartdronepack2 = 2, smartdronepack3 = 3, smartdronepack4 = 4,
@@ -43,7 +43,7 @@ local augmentMap
 local function augmentItemFor(aug)
   if type(aug) ~= "table" then return nil end
   if augmentMap == nil then
-    -- таблиця «назва аугменту -> предмет» з витягувача аугментів Frackin Universe
+    -- таблиця 'назва аугменту -> предмет' з витягувача аугментів Frackin Universe
     local ok, m = pcall(root.assetJson, "/objects/augmentextractor/aex.object:augmentMap")
     augmentMap = (ok and type(m) == "table") and m or {}
   end
@@ -77,8 +77,8 @@ local function refresh()
     local native = nativeAugment(b)
     local nm = native and (native.displayName or native.name) or "порожньо"
     nm = tostring(nm):gsub("%^[^;]*;", "")
-    if utf8 and utf8.len(nm) and utf8.len(nm) > 18 then nm = nm:sub(1, utf8.offset(nm, 18) - 1) .. "…" end
-    status(string.format("Рівень %d · модуль 1: %s", lv, nm))
+    if utf8 and utf8.len(nm) and utf8.len(nm) > 18 then nm = nm:sub(1, utf8.offset(nm, 18) - 1) .. "..." end
+    status(string.format("Рівень %d | модуль 1: %s", lv, nm))
   else
     status("^orange;Вдягни рюкзак дронів")
   end
@@ -148,7 +148,7 @@ function onSlot(name)
     player.setSwapSlotItem(swap)
     if sb and sb.logWarn then sb.logWarn("[SmartDrones] module slot %s not saved (%s)", i, tostring(put and put.name)) end
     refresh()
-    status("^red;Модуль не зберігся — повернув як було")
+    status("^red;Модуль не зберігся - повернув як було")
     return
   end
   widget.setItemSlotItem(name, put)
@@ -156,7 +156,7 @@ function onSlot(name)
 end
 
 -- модуль 1 (рідний аугмент рюкзака, parameters.currentAugment): видно тут; можна поставити,
--- замінити або зняти. Гра може не дати змінити рюкзак із вікна — тоді все повертається як було.
+-- замінити або зняти. Гра може не дати змінити рюкзак із вікна - тоді все повертається як було.
 local function augmentConfig(item)
   local aug = item.parameters and item.parameters.augment
   if not aug then
@@ -221,7 +221,7 @@ function verifyNative(dt)
   else
     if c.old then player.giveItem(c.old) end
     refresh()
-    status(c.want and "^green;Модуль 1 встановлено" or "^green;Модуль 1 знято — він в інвентарі")
+    status(c.want and "^green;Модуль 1 встановлено" or "^green;Модуль 1 знято - він в інвентарі")
   end
 end
 

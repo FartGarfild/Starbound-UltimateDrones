@@ -8,10 +8,10 @@ SmartDroneBuild = {}
 SmartDroneBuild.__index = SmartDroneBuild
 
 local MAX_TRIES = 8         -- після стількох невдач тайл вважається неможливим
-local FAILED_RETRY = 15     -- с між спробами «невдалих» тайлів
+local FAILED_RETRY = 15     -- с між спробами 'невдалих' тайлів
 local RETRY_DELAY = 2       -- с між спробами одного тайла (чекаємо, поки з'явиться опора)
 local MISSING_RECHECK = 4
-local CLAIM_TTL = 40        -- с: дрон зник із тайлом (перебудова, смерть) — тайл знову вільний   -- с, через скільки знову пробувати предмет, якого не було в інвентарі
+local CLAIM_TTL = 40        -- с: дрон зник із тайлом (перебудова, смерть) - тайл знову вільний   -- с, через скільки знову пробувати предмет, якого не було в інвентарі
 
 local function key(x, y, layer) return x .. "," .. y .. "," .. layer end
 
@@ -146,7 +146,7 @@ function SmartDroneBuild:report(droneId, tile, result)
   end
 end
 
--- новий блок — нова опора: сусіди, які раніше не ставилися, пробуємо знову
+-- новий блок - нова опора: сусіди, які раніше не ставилися, пробуємо знову
 function SmartDroneBuild:wakeNeighbors(t)
   for _, d in ipairs({ { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 }, { 0, 0 } }) do
     for _, layer in ipairs({ "foreground", "background" }) do

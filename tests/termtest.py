@@ -151,11 +151,16 @@ function tick(n) for _ = 1, (n or 1) do UENV.update(0.2); flush(); TENV.update(0
 function total(name) local s = 0 for _, e in pairs(ENT) do if e.size and e.id ~= 40 then for _, it in pairs(e.slots) do if it.name == name then s = s + it.count end end end end return s end
 ''')
 G.tick(6)
+def num(s):
+    s = str(s or '')
+    if s.endswith('k'): return int(round(float(s[:-1]) * 1000))
+    if s.endswith('M'): return int(round(float(s[:-1]) * 1000000))
+    return int(s) if s else 0
 def slots():
     out = []
     for i in range(54):
         it = G.SLOTS['i%d' % i]
-        if it: out.append((it.name, it.count))
+        if it: out.append((it.name, num(G.TEXT['c%d' % i])))
     return out
 s = slots()
 check(f'мережа: сховище станції + 2 скрині «Куди» = {G.TEXT["net"]}', 'скринь: 3' in str(G.TEXT['net']))
@@ -206,6 +211,30 @@ check('буфер, коли мережа повна, тримає предмет
 # без станції
 L.execute('ENT[10] = nil'); G.tick(6)
 check(f'без станції — підказка: «{G.TEXT["status"]}»', 'нема станції' in G.TEXT['status'])
+
+# кількість понад 1000: у слоті 1 шт., підпис — справжня кількість
+fmt = G.UENV.SmartTermFmt
+check(f'формат кількості: {fmt(1800)}, {fmt(25300)}, {fmt(40000)}, {fmt(1200000)}', (fmt(1800), fmt(25300), fmt(40000), fmt(1200000)) == ('1800','25.3k','40k','1.2M'))
+# 6 рядів по 20 скринь через одну, станція з краю (як у гравця): мережа має бачити всі 120
+L.execute('''
+for id in pairs(ENT) do ENT[id] = nil end
+HUB = addObj(10, "smartlogisticshub", { 0, 0 }, 16)
+TERM = addObj(50, "smartterminal", { 2, 0 }, 7)
+local id = 1000
+for row = 0, 5 do
+  for i = 0, 19 do
+    local x, y = 3 + i * 3, row * 4
+    addObj(id, "woodenchest", { x, y }, 16).slots[0] = { name = "coalore", count = 1000 }
+    addObj(id + 1, "smartlogisticsmarker", { x, y + 1 }, nil)
+    id = id + 2
+  end
+end
+TENV = newEnv(TERM); loadInto("/objects/smartterminal/smartterminal.lua", TENV); TENV.init()
+UENV.init()
+''')
+G.tick(8)
+check(f'120 скринь у 6 рядах, станція з краю: {G.TEXT["net"]}, вугілля {slots()[:1]}', 'скринь: 121' in str(G.TEXT['net']) and slots()[0] == ('coalore', 120000))
+check(f'після завантаження немає «Шукаю станцію»: «{G.TEXT["status"]}»', 'Шукаю' not in str(G.TEXT['status']))
 cbs = {w[k] for w in pane['gui'].values() for k in ('callback','rightClickCallback','enterKey','escapeKey') if k in w}
 check('усі колбеки є в скрипті вікна', all(G.UENV[c] is not None for c in cbs) and set(pane['scriptWidgetCallbacks']) >= cbs)
 print('\nУСЕ ГАРАЗД' if ok else '\nЄ ПОМИЛКИ')

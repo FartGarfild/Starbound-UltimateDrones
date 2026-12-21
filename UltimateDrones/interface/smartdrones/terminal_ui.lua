@@ -1,6 +1,6 @@
 -- Smart Drones: вікно термінала складу (спільний список предметів мережі, як у Refined Storage).
--- Брати: ЛКМ — стак (або доповнити курсор), ПКМ — 1 шт. З предметом у курсорі — покласти в мережу.
--- «Зсипати схоже» — з інвентаря в мережу лише те, що в мережі вже є.
+-- Брати: ЛКМ - стак (або доповнити курсор), ПКМ - 1 шт. З предметом у курсорі - покласти в мережу.
+-- 'Зсипати схоже' - з інвентаря в мережу лише те, що в мережі вже є.
 local COLS, ROWS = 9, 6
 local PER_PAGE = COLS * ROWS
 local SORTS = { "name", "count", "category" }
@@ -22,7 +22,7 @@ local function lowerUtf8(s)
   return (s:gsub(utf8.charpattern, function(ch) return lowerMap[ch] or ch end))
 end
 local function lower(s)
-  -- якщо в грі нема бібліотеки utf8 — шукати хоча б без урахування латинського регістру
+  -- якщо в грі нема бібліотеки utf8 - шукати хоча б без урахування латинського регістру
   local ok, r = pcall(lowerUtf8, s)
   if ok then return r end
   return string.lower(s or "")
@@ -41,6 +41,17 @@ local function info(name)
   }
   infoCache[name] = c
   return c
+end
+
+-- 1800 -> "1800", 25300 -> "25.3k", 1200000 -> "1.2M"
+function SmartTermFmt(n)
+  if n < 10000 then return tostring(n) end
+  if n < 1000000 then
+    local s = string.format("%.1fk", n / 1000)
+    return (s:gsub("%.0k", "k"))
+  end
+  local s = string.format("%.1fM", n / 1000000)
+  return (s:gsub("%.0M", "M"))
 end
 
 local function status(s) widget.setText("status", s or "") end
@@ -100,7 +111,9 @@ local function draw()
   local base = (self.page - 1) * PER_PAGE
   for i = 0, PER_PAGE - 1 do
     local it = list[base + i + 1]
-    widget.setItemSlotItem("i" .. i, it and { name = it.name, count = it.count, parameters = it.parameters } or nil)
+    -- гра обрізає число в слоті до 1000, тож у слоті 1 шт., а справжня кількість — окремим підписом
+    widget.setItemSlotItem("i" .. i, it and { name = it.name, count = 1, parameters = it.parameters } or nil)
+    widget.setText("c" .. i, it and SmartTermFmt(it.count) or "")
   end
 end
 
@@ -139,7 +152,7 @@ function update(dt)
     if type(r) == "table" and r.hub then
       self.items = r.items or {}
       widget.setText("net", string.format("^gray;скринь: %d", r.containers or 0))
-      if self.noHub then status("") end
+      if self.noHub ~= false then status("") end
       self.noHub = false
     elseif type(r) == "table" then
       self.items = {}
@@ -240,7 +253,7 @@ function onItemRight(name)
   take(name, 1)
 end
 
--- з інвентаря в мережу — лише те, що в мережі вже є (вугілля до вугілля), без зброї й речей з параметрами
+-- з інвентаря в мережу - лише те, що в мережі вже є (вугілля до вугілля), без зброї й речей з параметрами
 function onDump()
   if self.busy then return end
   local items, total = {}, 0

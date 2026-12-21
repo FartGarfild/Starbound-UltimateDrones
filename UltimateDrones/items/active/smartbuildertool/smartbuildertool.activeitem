@@ -4,7 +4,7 @@
   "maxStack": 1,
   "rarity": "Uncommon",
   "category": "tool",
-  "description": "ЛКМ — кут 1, ПКМ — кут 2. Shift+ЛКМ — вікно будівництва. Будують таргани з рюкзака.",
+  "description": "ЛКМ - кут 1, ПКМ - кут 2. Shift+ЛКМ - вікно будівництва. Будують таргани з рюкзака.",
   "shortdescription": "Інструмент будівника",
   "tooltipKind": "base",
   "twoHanded": true,

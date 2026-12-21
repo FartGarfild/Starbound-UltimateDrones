@@ -1,4 +1,4 @@
--- Smart Drones: пульт — відкриває вікно налаштувань дронів
+-- Smart Drones: пульт - відкриває вікно налаштувань дронів
 function init()
   activeItem.setHoldingItem(true)
 end
