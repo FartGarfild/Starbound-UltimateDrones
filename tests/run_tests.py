@@ -207,8 +207,12 @@ def grids():
         for n, w in g.items():
             if w.get('type') == 'itemgrid' and n not in ('itemGrid', 'itemGrid2', 'outputItemGrid'):
                 bad.append((p.split('/')[-1], n))   # гра шукає колбек з такою назвою й падає
+            # кнопки, слоти, поля вводу: колбек (або назва віджета) має бути зареєстрований, інакше гра падає
+            cbs = set(json.load(open(p)).get('scriptWidgetCallbacks', [])) | {'close', 'clear'}
+            if w.get('type') in ('button', 'itemslot', 'textbox') and w.get('callback', n) not in cbs:
+                bad.append((p.split('/')[-1], n, 'callback'))
     return not bad, bad
-case('Вікна-контейнери: лише дозволені імена itemgrid (інакше гра падає)', grids)
+case('Вікна: імена itemgrid і колбеки всіх кнопок/слотів (інакше гра падає)', grids)
 
 print(f'\n{sum(results)}/{len(results)} сценаріїв пройдено')
 sys.exit(0 if all(results) else 1)

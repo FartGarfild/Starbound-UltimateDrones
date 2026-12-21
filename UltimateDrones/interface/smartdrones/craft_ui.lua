@@ -490,3 +490,6 @@ function onMode()
   CraftUI.showMode()
   Term.draw()
 end
+
+-- слоти інгредієнтів лише показують (гра вимагає колбек для кожного слота)
+function onIngr() end
