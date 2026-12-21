@@ -101,6 +101,7 @@ local function filtered()
 end
 
 local function draw()
+  if self.mode == "craft" and CraftUI then return CraftUI.draw() end
   local list = filtered()
   self.shown = list
   local pages = math.max(1, math.ceil(#list / PER_PAGE))
@@ -132,6 +133,19 @@ function init()
   self.listTimer = 0
   self.pending = nil
   self.busy = false
+  self.mode = "store"
+  -- крафт-термінал: той самий склад + вкладка крафту (craft_ui.lua)
+  local isCraft = config and config.getParameter and config.getParameter("craftTerminal")
+  if not isCraft then
+    local ok, a = pcall(widget.active, "modeBtn")
+    isCraft = ok and a == true
+  end
+  if isCraft then
+    require "/interface/smartdrones/craft_ui.lua"
+    Term = { info = info, lower = lower, status = status, ask = ask, fmt = SmartTermFmt,
+      PER_PAGE = PER_PAGE, draw = function() draw() end, giveBack = function(it) if it and (it.count or 0) > 0 then player.giveItem(it) end end }
+    CraftUI.init()
+  end
   draw()
   status("^gray;Шукаю станцію...")
 end
@@ -194,6 +208,8 @@ function update(dt)
       else
         status("")
       end
+    elseif p.kind == "craft" and CraftUI then
+      CraftUI.onCraftDone(ok, r, p)
     elseif p.kind == "dump" then
       if not ok then r = p.items end
       local back = 0
@@ -203,6 +219,7 @@ function update(dt)
     end
     self.listTimer = 0
   end
+  if CraftUI then CraftUI.update(dt) end
 end
 
 local function slotItem(name)
@@ -239,6 +256,7 @@ local function take(name, count)
 end
 
 function onItem(name)
+  if self.mode == "craft" and CraftUI then return CraftUI.onItem(name) end
   local cur = player.swapSlotItem()
   local it = slotItem(name)
   if cur and not (it and sameKind(cur, it)) then putCursor() return end
@@ -247,6 +265,7 @@ function onItem(name)
 end
 
 function onItemRight(name)
+  if self.mode == "craft" and CraftUI then return CraftUI.onItem(name) end
   local cur = player.swapSlotItem()
   local it = slotItem(name)
   if cur and not (it and sameKind(cur, it)) then putCursor() return end
@@ -285,6 +304,7 @@ function onSearch()
 end
 
 function onSort()
+  if self.mode == "craft" and CraftUI then return CraftUI.onSort() end
   for i, s in ipairs(SORTS) do
     if s == self.sort then self.sort = SORTS[i % #SORTS + 1] break end
   end

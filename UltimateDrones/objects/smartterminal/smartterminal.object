@@ -38,5 +38,8 @@
   "scripts": [
     "/objects/smartterminal/smartterminal.lua"
   ],
-  "scriptDelta": 10
+  "scriptDelta": 10,
+  "learnBlueprintsOnPickup": [
+    "smartcraftterminal"
+  ]
 }

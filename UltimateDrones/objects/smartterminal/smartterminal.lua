@@ -38,6 +38,55 @@ function init()
     end
     return left
   end)
+  -- крафт: забрати інгредієнти з мережі на times разів (менше, якщо стільки нема)
+  message.setHandler("smartTerm_craft", function(_, _, inputs, times)
+    if not ensure() then return { times = 0 } end
+    times = math.floor(times or 1)
+    local have = {}
+    for _, it in ipairs(self.term:list()) do
+      local plain = it.parameters == nil or next(it.parameters) == nil
+      if plain then have[it.name] = (have[it.name] or 0) + it.count end
+    end
+    for _, inp in ipairs(inputs or {}) do
+      times = math.min(times, math.floor((have[inp[1]] or 0) / inp[2]))
+    end
+    if times <= 0 then return { times = 0 } end
+    local taken = {}
+    for _, inp in ipairs(inputs or {}) do
+      local need = inp[2] * times
+      local got = self.term:take({ name = inp[1] }, need)
+      if got then table.insert(taken, got) end
+      if not got or got.count < need then
+        -- хтось забрав раніше: повернути все взяте
+        for _, g in ipairs(taken) do self.term:put(g) end
+        return { times = 0 }
+      end
+    end
+    return { times = times }
+  end)
+  -- інвентар гравця повний: гра кинула результат під ноги — підібрати й покласти в мережу
+  message.setHandler("smartTerm_rescue", function(_, _, name, count, pos)
+    if not ensure() or not world.itemDropQuery or not world.takeItemDrop then return 0 end
+    local left = count or 0
+    local ok, ids = pcall(world.itemDropQuery, pos, 6)
+    if not ok or not ids then return 0 end
+    local moved = 0
+    for _, id in ipairs(ids) do
+      if left <= 0 then break end
+      local okN, n = pcall(world.entityName, id)
+      if okN and n == name then
+        local okT, it = pcall(world.takeItemDrop, id, entity.id())
+        if okT and it then
+          local rest = self.term:put(it)
+          if rest then world.spawnItem(rest, pos) end
+          local c = (it.count or 1) - (rest and rest.count or 0)
+          moved = moved + c
+          left = left - (it.count or 1)
+        end
+      end
+    end
+    return moved
+  end)
 end
 
 function update(dt)
@@ -46,7 +95,8 @@ function update(dt)
   if self.bufferTimer > 0 then return end
   self.bufferTimer = (self.term.cfg.bufferInterval or 0.5)
   local id = entity.id()
-  local size = world.containerSize(id) or 0
+  -- буфер — лише перші bufferSlots слотів (у крафт-термінала далі лежать станції)
+  local size = (config and config.getParameter("bufferSlots")) or world.containerSize(id) or 0
   local any = false
   for slot = 0, size - 1 do
     if world.containerItemAt(id, slot) then any = true break end

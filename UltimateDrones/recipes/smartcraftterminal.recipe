@@ -1,0 +1,24 @@
+{
+  "input": [
+    {
+      "item": "smartterminal",
+      "count": 1
+    },
+    {
+      "item": "goldbar",
+      "count": 4
+    },
+    {
+      "item": "silverbar",
+      "count": 4
+    }
+  ],
+  "output": {
+    "item": "smartcraftterminal",
+    "count": 1
+  },
+  "groups": [
+    "plain",
+    "all"
+  ]
+}
