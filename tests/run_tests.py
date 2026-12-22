@@ -2,7 +2,7 @@
 """Ultimate Drones — усі імітації одним запуском.
 Потрібно: Python 3 і lupa (pip install lupa). Запуск: python3 tests/run_tests.py
 Кожен сценарій ганяє справжні Lua-скрипти мода на імітованому API Starbound."""
-import os, sys, subprocess, contextlib, io
+import os, json, sys, subprocess, contextlib, io
 HERE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(HERE)
 with open('sim_transport.lua', 'w') as f:
@@ -191,6 +191,44 @@ def miner_ui():
     return (first == 'goldore' and sent[1] == 'ironore' and keep == 37 and G.SLOTS['f0'].name == 'ironore'
             and sent2 == ['ironore', '', '', ''] and all('f3' in c['gui'] for c in cfgs) and all('miner' in o for o in objs)), (first, list(sent.values()), keep, sent2)
 case('Вікно шахтарської станції: фантомні слоти фільтра', miner_ui)
+def stations_ui():
+    from lupa import lua53
+    R = os.path.normpath(os.path.join(HERE, '..', 'UltimateDrones'))
+    L = lua53.LuaRuntime(unpack_returned_tuples=True)
+    G = L.globals(); G.MOD_ROOT = R
+    L.execute("""
+      self = {}; TEXT = {}; SLOTS = {}; SWAP = nil; GIVEN = {}
+      LIST = {}
+      local function done(r) return { finished = function() return true end, succeeded = function() return true end, result = function() return r end } end
+      H = {
+        smartTerm_stations = function() return LIST end,
+        smartTerm_addStation = function(it) table.insert(LIST, it) return true end,
+        smartTerm_removeStation = function(i, name) local it = LIST[i]; if not it or it.name ~= name then return nil end table.remove(LIST, i) return it end }
+      world = { sendEntityMessage = function(id, m, a, b) return done(H[m](a, b)) end }
+      pane = { sourceEntity = function() return 9 end, dismiss = function() end }
+      widget = { setText = function(n, t) TEXT[n] = t end, setItemSlotItem = function(n, it) SLOTS[n] = it end }
+      player = { swapSlotItem = function() return SWAP end, setSwapSlotItem = function(it) SWAP = it end, giveItem = function(it) GIVEN[#GIVEN + 1] = it end }
+      root = { itemConfig = function(it) local n = type(it) == "table" and it.name or it
+          if n == "dirt" then return { config = { shortdescription = "Земля" } } end
+          return { config = { shortdescription = n, interactData = { filter = { n } } } } end,
+        assetJson = function() return {} end }
+      function require(p) local f = assert(io.open(MOD_ROOT .. p)); local s = f:read("a"); f:close(); assert(load(s, "@" .. p))() end
+    """)
+    L.execute(open(R + '/interface/smartdrones/stations_ui.lua').read())
+    G.init(); G.update(0.1)
+    for i in range(50):
+        L.execute('SWAP = { name = "table%d", count = 1 }' % i); G.onSlot('s0'); G.update(0.1)
+    n = len(G.LIST)
+    pages = G.TEXT['page']
+    L.execute('SWAP = { name = "dirt", count = 3 }'); G.onSlot('s0'); G.update(0.1)
+    rejected = G.SWAP is not None and len(G.LIST) == 50 and 'не станція' in str(G.TEXT['status'])
+    L.execute('SWAP = nil'); G.onNext(); G.update(0.1)
+    G.onSlot('s2'); G.update(0.1); G.update(0.1)   # 2-га сторінка, 3-й слот = 48-ма станція
+    took = G.SWAP.name if G.SWAP else None
+    cfg = json.load(open(R + '/interface/smartdrones/stations.config'))
+    ok = n == 50 and pages == '1/2' and rejected and took == 'table47' and len(G.LIST) == 49 and 'Станцій: 49' in str(G.TEXT['count'])
+    return ok, (n, pages, rejected, took, len(G.LIST), G.TEXT['count'])
+case('Вікно «Станції»: 50 станцій, сторінки, додати/забрати, не-станція не береться', stations_ui)
 for script, name in [('guitest.py', 'Вікно пульта (кліки, межі, збереження)'), ('modtest.py', 'Вікно модулів (слоти, обмін, рівні)'), ('buildguitest.py', 'Вікно «Будівництво» та інструмент будівника'), ('termtest.py', 'Термінал складу: список, взяти/покласти, зсипати схоже, буфер'), ('crafttest.py', 'Крафт-термінал: станції в слотах, рецепти, крафт з мережі, повний інвентар'), ('gentest.py', 'Генератор списку рецептів: .pak, патчі, FU')]:
     def run(script=script):
         out = subprocess.run([sys.executable, script], capture_output=True, text=True).stdout

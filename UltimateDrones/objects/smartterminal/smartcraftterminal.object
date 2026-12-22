@@ -9,7 +9,7 @@
   "price": 400,
   "printable": false,
   "race": "generic",
-  "description": "Термінал складу + крафт з мережі. До 16 станцій у слотах. Потрібен make_recipe_index.py.",
+  "description": "Термінал складу + крафт з мережі. Станцій - скільки завгодно (кнопка 'Станції'). Потрібен make_recipe_index.py.",
   "shortdescription": "Крафт-термінал",
   "inventoryIcon": "smartcraftterminalicon.png",
   "orientations": [

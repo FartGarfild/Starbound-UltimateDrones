@@ -2,11 +2,11 @@
 -- Станції кладуться в слоти термінала (предмети-станції), рецепти — зі списку, який робить
 -- make_recipe_index.py (/smartdrones_recipes.json). Інгредієнти беруться з мережі станції,
 -- пікселі — з гравця. Результат — в інвентар; якщо там нема місця — у мережу.
+require "/scripts/smartdrone/station.lua"
 CraftUI = {}
 local CRAFT_SORTS = { "ready", "name" }
 local CRAFT_SORT_NAMES = { ready = "Доступні", name = "Назва" }
 local INGR = 8
-local STATION_SLOTS = 16
 
 local function copy(v)
   if type(v) ~= "table" then return v end
@@ -30,36 +30,7 @@ local function loadIndex()
   return { recipes = idx.recipes, byGroup = byGroup, byOutput = byOutput }
 end
 
--- фільтр крафту станції з її предмета (враховує рівень апгрейду, як у ванілі й FU)
-function CraftUI.stationFilter(item)
-  local ok, ic = pcall(root.itemConfig, item)
-  local cfg = ok and ic and ic.config
-  if type(cfg) ~= "table" then return nil end
-  local params = item.parameters or {}
-  local data = cfg.interactData
-  if type(cfg.upgradeStages) == "table" and #cfg.upgradeStages > 0 then
-    local stage = params.startingUpgradeStage or cfg.startingUpgradeStage or 1
-    local st = cfg.upgradeStages[stage] or cfg.upgradeStages[1]
-    data = (st and st.interactData) or data
-  end
-  if type(data) == "string" then
-    local okA, a = pcall(root.assetJson, data)
-    data = okA and a or nil
-  end
-  if type(data) ~= "table" then return nil end
-  local filter = data.filter
-  local requires = data.requiresBlueprint
-  if type(data.config) == "string" then
-    local okA, a = pcall(root.assetJson, data.config)
-    if okA and type(a) == "table" then
-      filter = filter or a.filter
-      if requires == nil then requires = a.requiresBlueprint end
-    end
-  end
-  if type(filter) ~= "table" or #filter == 0 then return nil end
-  return { filter = filter, requiresBlueprint = requires ~= false,
-    label = tostring(cfg.shortdescription or item.name):gsub("%^[^;]*;", "") }
-end
+CraftUI.stationFilter = function(item) return SmartStation.filter(item) end
 
 function CraftUI.init()
   self.index = loadIndex()
@@ -74,51 +45,42 @@ end
 
 function CraftUI.showMode()
   local craft = self.mode == "craft"
-  for _, w in ipairs({ "itemGrid2", "stLbl", "selName", "x1", "x10", "xmax", "money", "planLbl" }) do widget.setVisible(w, craft) end
+  for _, w in ipairs({ "stBtn", "stLbl", "selName", "x1", "x10", "xmax", "money", "planLbl" }) do widget.setVisible(w, craft) end
   for i = 0, INGR - 1 do widget.setVisible("g" .. i, craft); widget.setVisible("gc" .. i, craft) end
   for _, w in ipairs({ "itemGrid", "bufLbl", "help", "dump" }) do widget.setVisible(w, not craft) end
   widget.setText("modeBtn", craft and "Склад" or "Крафт")
 end
 
 -- які групи рецептів дають станції в слотах (+ ручний крафт "plain")
+-- станції лежать у самому терміналі (список без обмеження, вікно «Станції»);
+-- список приходить від об'єкта повідомленням smartTerm_stations
 local function refreshStations()
-  -- слоти станцій = слоти 7..22 контейнера термінала (читаємо напряму, як у вікнах FU;
-  -- widget.itemGridItems у грі повертав лише перший предмет)
-  local items = {}
-  local term = pane.containerEntityId()
-  for i = 1, STATION_SLOTS do
-    local ok, it = pcall(world.containerItemAt, term, 6 + i)
-    items[i] = (ok and type(it) == "table" and it.name) and it or nil
-  end
+  local items = self.stationItems or {}
   local key = {}
-  for i = 1, STATION_SLOTS do
-    local it = items[i]
-    key[#key + 1] = it and (it.name .. (it.parameters and it.parameters.startingUpgradeStage or "")) or "-"
+  for i, it in ipairs(items) do
+    key[#key + 1] = it.name .. tostring(it.parameters and it.parameters.startingUpgradeStage or "")
   end
   key = table.concat(key, ",")
   if key == self.stationKey then return end
   self.stationKey = key
   local groups = { plain = { requiresBlueprint = true } }
-  local names, bad = {}, 0
-  for i = 1, STATION_SLOTS do
-    local it = items[i]
-    if it then
-      local f = CraftUI.stationFilter(it)
-      if f then
-        names[#names + 1] = f.label
-        for _, g in ipairs(f.filter) do
-          local e = groups[g] or { requiresBlueprint = true }
-          if not f.requiresBlueprint then e.requiresBlueprint = false end
-          groups[g] = e
-        end
-      else
-        bad = bad + 1
+  local bad = 0
+  for _, it in ipairs(items) do
+    local f = SmartStation.filter(it)
+    if f then
+      for _, g in ipairs(f.filter) do
+        local e = groups[g] or { requiresBlueprint = true }
+        if not f.requiresBlueprint then e.requiresBlueprint = false end
+        groups[g] = e
       end
+    else
+      bad = bad + 1
     end
   end
   self.groups = groups
   self.badStations = bad
   self.page = 1
+  widget.setText("stBtn", string.format("Станції: %d", #items))
 end
 
 local function known(name)
@@ -406,6 +368,17 @@ function CraftUI.draw()
 end
 
 function CraftUI.update(dt)
+  -- список станцій з термінала (раз на секунду; швидше — одразу після закриття вікна «Станції»)
+  if self.stPromise and self.stPromise:finished() then
+    local r = self.stPromise:succeeded() and self.stPromise:result() or nil
+    self.stPromise = nil
+    if type(r) == "table" then self.stationItems = r end
+  end
+  self.stTimer = (self.stTimer or 0) - dt
+  if self.stTimer <= 0 and not self.stPromise then
+    self.stTimer = 1.0
+    self.stPromise = world.sendEntityMessage(self.term, "smartTerm_stations")
+  end
   if self.mode ~= "craft" then return end
   -- станції могли покласти/забрати мишею: перевірити
   local before = self.stationKey
@@ -503,3 +476,8 @@ end
 
 -- слоти інгредієнтів лише показують (гра вимагає колбек для кожного слота)
 function onIngr() end
+
+-- окреме вікно зі станціями (додавати можна скільки завгодно)
+function onStations()
+  player.interact("ScriptPane", "/interface/smartdrones/stations.config", self.term)
+end

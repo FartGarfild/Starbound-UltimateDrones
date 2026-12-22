@@ -112,6 +112,7 @@ function newEnv(e)
   env.self = {}
   env.require = function(p) env.__r = env.__r or {} if not env.__r[p] then env.__r[p] = true loadInto(p, env) end end
   env.message = { setHandler = function(n, f) e.handlers[n] = f end }
+  env.storage = {}
   env.entity = { id = function() return e.id end, position = function() return { e.pos[1], e.pos[2] } end }
   return env
 end

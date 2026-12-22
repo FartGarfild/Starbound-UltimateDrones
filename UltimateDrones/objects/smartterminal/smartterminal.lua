@@ -1,6 +1,7 @@
 -- Smart Drones: термінал складу. Вікно показує спільний вміст мережі станції;
 -- сам термінал - маленька скриня-буфер: що в неї покласти (Shift+клік), те піде в мережу.
 require "/scripts/smartdrone/terminal.lua"
+require "/scripts/smartdrone/station.lua"
 
 function init()
   self.term = SmartDroneTerminal.new({ getPos = entity.position, selfId = entity.id() })
@@ -37,6 +38,22 @@ function init()
       if l then table.insert(left, l) end
     end
     return left
+  end)
+  -- станції крафт-термінала: список у сховищі об'єкта, без обмеження кількості
+  storage.stations = storage.stations or {}
+  message.setHandler("smartTerm_stations", function()
+    return storage.stations
+  end)
+  message.setHandler("smartTerm_addStation", function(_, _, item)
+    if type(item) ~= "table" or not item.name then return false end
+    table.insert(storage.stations, item)
+    return true
+  end)
+  message.setHandler("smartTerm_removeStation", function(_, _, index, name)
+    local it = storage.stations[index]
+    if not it or it.name ~= name then return nil end      -- список змінився — нічого не віддаємо
+    table.remove(storage.stations, index)
+    return it
   end)
   -- крафт: забрати інгредієнти з мережі на times разів (менше, якщо стільки нема)
   message.setHandler("smartTerm_craft", function(_, _, inputs, times)
@@ -115,8 +132,38 @@ function init()
   end)
 end
 
+-- старі версії тримали станції в слотах 7..22: станції звідти йдуть у список,
+-- а все інше, що туди потрапило (Shift+клік), — у мережу, як із буфера
+local function sweepHiddenSlots()
+  local id = entity.id()
+  local buffer = (config and config.getParameter("bufferSlots")) or 0
+  if buffer <= 0 then return end
+  local size = world.containerSize(id) or 0
+  for slot = buffer, size - 1 do
+    local it = world.containerItemAt(id, slot)
+    if it then
+      local taken = world.containerTakeAt(id, slot)
+      if taken then
+        if SmartStation.filter(taken) then
+          table.insert(storage.stations, taken)
+        elseif self.ensure() then
+          local left = self.term:put(taken)
+          if left then world.containerPutItemsAt(id, left, slot) end
+        else
+          world.containerPutItemsAt(id, taken, slot)
+        end
+      end
+    end
+  end
+end
+
 function update(dt)
   self.t = self.t + dt
+  self.sweepTimer = (self.sweepTimer or 0) - dt
+  if self.sweepTimer <= 0 then
+    self.sweepTimer = 1.0
+    pcall(sweepHiddenSlots)
+  end
   self.bufferTimer = self.bufferTimer - dt
   if self.bufferTimer > 0 then return end
   self.bufferTimer = (self.term.cfg.bufferInterval or 0.5)

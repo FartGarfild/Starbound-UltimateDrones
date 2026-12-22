@@ -112,6 +112,7 @@ function newEnv(e)
   env.self = {}
   env.require = function(p) env.__r = env.__r or {} if not env.__r[p] then env.__r[p] = true loadInto(p, env) end end
   env.message = { setHandler = function(n, f) e.handlers[n] = f end }
+  env.storage = {}
   env.entity = { id = function() return e.id end, position = function() return { e.pos[1], e.pos[2] } end }
   return env
 end
@@ -204,23 +205,26 @@ G.tick(6)
 check('склад працює як і раніше (вугілля в списку)', any(G.SLOTS['i%d'%i] and G.SLOTS['i%d'%i].name=='coalore' for i in range(54)))
 check('у режимі складу видно буфер, станції сховані', G.VIS['itemGrid'] and not G.VIS['itemGrid2'])
 G.UENV.onMode(); G.tick(2)
-check(f'режим крафту: станції видно, буфер сховано, кнопка «{G.TEXT["modeBtn"]}»', G.VIS['itemGrid2'] and not G.VIS['itemGrid'] and G.TEXT['modeBtn']=='Склад')
+check(f'режим крафту: станції видно, буфер сховано, кнопка «{G.TEXT["modeBtn"]}»', G.VIS['stBtn'] and not G.VIS['itemGrid'] and G.TEXT['modeBtn']=='Склад')
 s = shown()
 check(f'без станцій — лише ручний крафт, відомі креслення, спершу доступні: {s}', s == [('pixelthing','2'), ('torch','5')])
 # станції в слотах
 L.execute('TERM.slots[7] = { name = "furnace", count = 1 }; TERM.slots[12] = { name = "anvilthing", count = 1 }')
-G.tick(2)
+G.tick(8)
+check(f'станції зі старих слотів перенесено в список термінала: {[x.name for x in G.TENV.storage.stations.values()]}', [x.name for x in G.TENV.storage.stations.values()] == ['furnace','anvilthing'] and G.TERM.slots[7] is None)
 s = shown()
 check(f'піч I + ковадло (без креслень): {s}', dict(s) == {'torch':'5','pixelthing':'2','ironbar':'4','freeplate':'999'} and 'steelbar' not in dict(s))
-L.execute('TERM.slots[7] = { name = "furnace", count = 1, parameters = { startingUpgradeStage = 2 } }')
-G.tick(2)
+L.execute('TENV.storage.stations = { { name = "furnace", count = 1, parameters = { startingUpgradeStage = 2 } }, { name = "anvilthing", count = 1 } }')
+G.tick(8)
 check(f'піч II (апгрейд) додає сталь: {shown()}', 'steelbar' in dict(shown()))
-L.execute('TERM.slots[12] = nil; TERM.slots[22] = { name = "anvilthing", count = 1 }'); G.tick(2)
-check(f'станція в 16-му слоті враховується: {dict(shown()).get("freeplate")}', 'freeplate' in dict(shown()))
-L.execute('TERM.slots[22] = nil; TERM.slots[12] = { name = "anvilthing", count = 1 }'); G.tick(2)
-L.execute('TERM.slots[9] = { name = "dirtmaterial", count = 5 }'); G.tick(2)
-check(f'не-станція в слоті: «{G.TEXT["status"]}»', 'Не станція' in str(G.TEXT['status']))
-L.execute('TERM.slots[9] = nil'); G.tick(2)
+# 40 станцій (без обмеження): ковадло 40-м — його рецепти є
+L.execute('local s = { { name = "furnace", count = 1, parameters = { startingUpgradeStage = 2 } } }; for i = 2, 39 do s[i] = { name = "furnace", count = 1 } end; s[40] = { name = "anvilthing", count = 1 }; TENV.storage.stations = s')
+G.tick(8)
+check(f'40 станцій, ковадло 40-ве: «{G.TEXT["stBtn"]}», його рецепт є: {"freeplate" in dict(shown())}', 'freeplate' in dict(shown()) and 'Станції: 40' in str(G.TEXT['stBtn']))
+L.execute('TENV.storage.stations = { { name = "furnace", count = 1, parameters = { startingUpgradeStage = 2 } }, { name = "anvilthing", count = 1 } }'); G.tick(8)
+# не-станція у прихованих слотах (Shift+клік) іде в мережу
+L.execute('TERM.slots[9] = { name = "dirtmaterial", count = 5 }'); G.tick(8)
+check(f'не-станція з прихованого слота пішла в мережу: земля {G.total("dirtmaterial")}, слот {G.TERM.slots[9]}', G.total('dirtmaterial') == 5 and G.TERM.slots[9] is None)
 # пошук
 G.SEARCH='торч'; G.UENV.onSearch(); G.tick(1)
 G.SEARCH='ironbar'; G.UENV.onSearch(); G.tick(1)
@@ -272,8 +276,7 @@ NO_INDEX = false
 for s = 0, 15 do HUB.slots[s] = nil; C1.slots[s] = nil end
 HUB.slots[0] = { name = "coalore", count = 3 }
 C1.slots[0] = { name = "ironore", count = 9 }; C1.slots[1] = { name = "plantfibre", count = 5 }
-TERM.slots[7] = { name = "furnace", count = 1, parameters = { startingUpgradeStage = 2 } }
-TERM.slots[8] = nil
+TENV.storage.stations = { { name = "furnace", count = 1, parameters = { startingUpgradeStage = 2 } }, { name = "anvilthing", count = 1 } }
 INV = {}; PIXELS = 0
 KNOWN = setmetatable({}, { __index = function() return true end })
 """)
