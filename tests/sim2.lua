@@ -20,7 +20,7 @@ for i = 1, 150 do
     x = HX + math.random(-radius - 20, radius + 20); y = HY - math.random(2, radius + 20)
   until y >= 0 and not tiles[K(x, y)].mod
   tiles[K(x, y)].mod = modNames[(i % 4) + 1]
-  ores[#ores + 1] = { x, y }
+  ores[#ores + 1] = { x, y, modNames[(i % 4) + 1] }
 end
 local protected = {}
 for i = 1, 5 do protected[K(ores[i][1], ores[i][2])] = true end
@@ -123,6 +123,7 @@ local function makeEnv(e, params)
     end }
   env.effect = { addStatModifierGroup = function(g) STAT_GROUPS = STAT_GROUPS or {}; STAT_GROUPS[#STAT_GROUPS + 1] = g; ADDED_STATS = (ADDED_STATS or 0) + #g; LAST_GROUP = g; return #STAT_GROUPS end, removeStatModifierGroup = function(id) STAT_GROUPS[id] = nil; REMOVED_GROUPS = (REMOVED_GROUPS or 0) + 1 end }
   env.message = { setHandler = function(n, f) e.handlers = e.handlers or {}; e.handlers[n] = f end }
+  env.storage = env.storage or {}
   return env
 end
 local function call(e, fname, ...)
@@ -205,6 +206,15 @@ for tick = 1, SECONDS * 60 do
   if BACK_CHANGE_AT and not BACK_CHANGED and tick / 60 >= BACK_CHANGE_AT then
     BACK_CHANGED = true; EFFECTS_BEFORE = PERSIST and PERSIST.smartdronemodules; EQUIPPED_BACK = NEW_BACK
   end
+  -- фільтр руди шахтарської станції (як із вікна сховища)
+  if MINING_FILTER and MODE == "dock" then
+    for _, f in ipairs(MINING_FILTER) do
+      if not f.done and tick / 60 >= f.at then
+        f.done = true
+        home.handlers.smartDrone_setHubOptions("smartDrone_setHubOptions", true, { miningFilter = f.list })
+      end
+    end
+  end
   if CHANGE_AT and not CHANGED and tick / 60 >= CHANGE_AT then
     CHANGED = true; ALIVE_BEFORE = alive; PLAYER_PROPS = CHANGE_PROPS
   end
@@ -225,6 +235,23 @@ for i, o in ipairs(ores) do
   elseif d > radius + 1.5 and mined then outMined = outMined + 1 end
 end
 R.oresInRadius, R.minedInRadius, R.minedOutside, R.protectedMined = inR, inRMined, outMined, protMined
+-- добуто / є в радіусі за видами руди
+local byType = {}
+for i, o in ipairs(ores) do
+  local d = len(dist({ o[1] + 0.5, o[2] + 0.5 }, hp))
+  if not protected[K(o[1], o[2])] and d <= radius - 1.5 then
+    local e = byType[o[3]] or { 0, 0 }; e[2] = e[2] + 1
+    if tiles[K(o[1], o[2])] == nil then e[1] = e[1] + 1 end
+    byType[o[3]] = e
+  end
+end
+local bt = {}
+for k, e in pairs(byType) do bt[#bt + 1] = k .. "=" .. e[1] .. "/" .. e[2] end
+table.sort(bt); R.minedByType = table.concat(bt, " ")
+if MODE == "dock" and home.env.storage and home.env.storage.miningFilter then
+  local f = {} for _, n in ipairs(home.env.storage.miningFilter) do if n ~= "" then f[#f + 1] = n end end
+  R.storedFilter = table.concat(f, ",")
+end
 local broken = 0; for x = 0, W - 1 do for y = 0, GROUND - 1 do if not tiles[K(x, y)] then broken = broken + 1 end end end
 R.brokenTiles = broken
 if MODE == "dock" then

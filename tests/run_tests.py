@@ -156,6 +156,41 @@ def rescue():
     return (a['cargoAtBreak'] > 0 and a['killedCargo'] > 0 and a['dropsAtPlayer'] == a['cargoAtBreak'] and a['dropsElsewhere'] == 0
             and b['dropsAtPlayer'] == 0 and b['dropsElsewhere'] == b['cargoAtBreak'] and a['aliveAfterHomeGone'] == 0), (a, b)
 case('Речі дронів: збитий дрон і розібрана станція — вантаж під ноги гравцю; без гравця — на місці', rescue)
+def ore_filter():
+    a = sim('sim2.lua', 'dock', 'smartdronedock', 300, W=1024, extra='MINING_FILTER = { { at = 0, list = { "ironore" } } }')
+    b = sim('sim2.lua', 'dock', 'smartdronedock', 450, W=1024, extra='MINING_FILTER = { { at = 0, list = { "ironore" } }, { at = 150, list = { "", "copperore" } } }')
+    c = sim('sim2.lua', 'dock', 'smartdronedock', 600, W=1024, extra='MINING_FILTER = { { at = 0, list = { "ironore" } }, { at = 200, list = {} } }')
+    return (a['minedByType'] == 'copper=0/30 fu_exoticore=0/36 fu_strangeore=0/32 iron=32/32' and a['dupes'] == 0 and a['storedFilter'] == 'ironore'
+            and b['minedByType'] == 'copper=30/30 fu_exoticore=0/36 fu_strangeore=0/32 iron=32/32' and b['storedFilter'] == 'copperore'
+            and c['minedInRadius'] == c['oresInRadius']), (a['minedByType'], b['minedByType'], c['minedByType'])
+case('Шахтарська станція: фільтр руди (лише вибране, зміна фільтра, очищення)', ore_filter)
+def miner_ui():
+    from lupa import lua53
+    import json
+    R = os.path.normpath(os.path.join(HERE, '..', 'UltimateDrones'))
+    L = lua53.LuaRuntime(unpack_returned_tuples=True)
+    L.execute("""SENT = {}; SLOTS = {}; TEXT = {}; SWAP = nil; self = {}
+      pane = { containerEntityId = function() return 7 end }
+      widget = { setText = function(n, t) TEXT[n] = t end, setItemSlotItem = function(n, it) SLOTS[n] = it end }
+      player = { swapSlotItem = function() return SWAP end }
+      world = { sendEntityMessage = function(id, m, a) SENT[#SENT + 1] = { m = m, a = a }
+        return { finished = function() return true end, succeeded = function() return true end,
+          result = function() return { fillEmpty = false, miningFilter = a and a.miningFilter or { "", "goldore" } } end } end }""")
+    L.execute(open(R + '/interface/smartdrones/hub_ui.lua').read())
+    G = L.globals()
+    G.init(); G.update(0.1)
+    first = G.SLOTS['f1'] and G.SLOTS['f1'].name
+    L.execute('SWAP = { name = "ironore", count = 37 }')
+    G.onFilter('f0'); G.update(0.1)
+    sent = G.SENT[len(G.SENT)].a.miningFilter
+    keep = G.SWAP.count
+    L.execute('SWAP = nil'); G.onFilter('f1'); G.update(0.1)
+    sent2 = list(G.SENT[len(G.SENT)].a.miningFilter.values())
+    cfgs = [json.load(open(R + '/interface/smartdrones/%s.config' % n)) for n in ('miner16', 'miner48')]
+    objs = [json.load(open(R + '/objects/smartdrone/smartdronedock%s.object' % s))['uiConfig'] for s in ('', '2', '3', '4')]
+    return (first == 'goldore' and sent[1] == 'ironore' and keep == 37 and G.SLOTS['f0'].name == 'ironore'
+            and sent2 == ['ironore', '', '', ''] and all('f3' in c['gui'] for c in cfgs) and all('miner' in o for o in objs)), (first, list(sent.values()), keep, sent2)
+case('Вікно шахтарської станції: фантомні слоти фільтра', miner_ui)
 for script, name in [('guitest.py', 'Вікно пульта (кліки, межі, збереження)'), ('modtest.py', 'Вікно модулів (слоти, обмін, рівні)'), ('buildguitest.py', 'Вікно «Будівництво» та інструмент будівника'), ('termtest.py', 'Термінал складу: список, взяти/покласти, зсипати схоже, буфер'), ('crafttest.py', 'Крафт-термінал: станції в слотах, рецепти, крафт з мережі, повний інвентар'), ('gentest.py', 'Генератор списку рецептів: .pak, патчі, FU')]:
     def run(script=script):
         out = subprocess.run([sys.executable, script], capture_output=True, text=True).stdout

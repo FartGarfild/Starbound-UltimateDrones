@@ -30,7 +30,7 @@ local function buildHome(st, ignoreIds)
   for _, k in ipairs(kinds) do
     if k.type == "smartminingdrone" then scanCfg = k.config break end
   end
-  return SmartDroneHome.new({
+  local h = SmartDroneHome.new({
     mode = st.mode,
     getPos = st.getPos,
     spawnPos = st.spawnPos,
@@ -41,6 +41,8 @@ local function buildHome(st, ignoreIds)
     scanOre = SmartDroneSettings.hasMiners(kinds),
     ignoreIds = ignoreIds
   })
+  if st.miningFilter then h:setOreFilter(st.miningFilter) end
+  return h
 end
 
 function SmartDroneEntry.setOverrides(st, ov)
@@ -105,15 +107,30 @@ local function newState(mode, defaultType, getPos, spawnPos)
     end)
     -- перемикач "заповнювати порожні скрині" (вікно сховища будь-якої станції)
     st.logistics.fillEmpty = (storage and storage.fillEmpty) and true or false
+    st.miningFilter = (storage and type(storage.miningFilter) == "table") and storage.miningFilter or {}
+    if st.home and st.home.setOreFilter then st.home:setOreFilter(st.miningFilter) end
     message.setHandler("smartDrone_getHubOptions", function()
-      return { fillEmpty = st.logistics.fillEmpty }
+      return { fillEmpty = st.logistics.fillEmpty, miningFilter = st.miningFilter }
     end)
     message.setHandler("smartDrone_setHubOptions", function(_, _, opts)
       if type(opts) ~= "table" then return false end
-      st.logistics.fillEmpty = opts.fillEmpty and true or false
-      if storage then storage.fillEmpty = st.logistics.fillEmpty end
-      st.logistics.noDest = {}      -- одразу переглянути предмети, яким раніше не було місця
-      return { fillEmpty = st.logistics.fillEmpty }
+      if opts.fillEmpty ~= nil then
+        st.logistics.fillEmpty = opts.fillEmpty and true or false
+        if storage then storage.fillEmpty = st.logistics.fillEmpty end
+        st.logistics.noDest = {}      -- одразу переглянути предмети, яким раніше не було місця
+      end
+      -- фільтр руди шахтарської станції (фантомні слоти у вікні сховища)
+      if type(opts.miningFilter) == "table" then
+        local f = {}
+        for i = 1, 8 do
+          local n = opts.miningFilter[i]
+          f[i] = (type(n) == "string" and n ~= "") and n or ""
+        end
+        st.miningFilter = f
+        if storage then storage.miningFilter = f end
+        if st.home and st.home.setOreFilter then st.home:setOreFilter(f) end
+      end
+      return { fillEmpty = st.logistics.fillEmpty, miningFilter = st.miningFilter }
     end)
   end
   message.setHandler("smartDrone_applySettings", function(_, _, ov)

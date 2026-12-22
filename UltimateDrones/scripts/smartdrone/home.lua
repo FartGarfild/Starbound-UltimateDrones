@@ -67,12 +67,30 @@ end
 
 -- ---------- руда ----------
 
+-- фільтр станції: добувати лише руду, що дає ці предмети (список назв; порожній = усе)
+function SmartDroneHome:setOreFilter(list)
+  local f = nil
+  for _, name in ipairs(list or {}) do
+    if type(name) == "string" and name ~= "" then
+      f = f or {}
+      f[name] = true
+    end
+  end
+  self.oreFilter = f
+  self.oreCache = {}
+  if self.scanOre then self:resetScan() end
+end
+
 function SmartDroneHome:isOreMod(modName)
   if not modName then return false end
   local cached = self.oreCache[modName]
   if cached ~= nil then return cached end
   local result
-  if self.modBlacklist[modName] then
+  if self.oreFilter then
+    local ok, mc = pcall(root.modConfig, modName)
+    local c = ok and type(mc) == "table" and (mc.config or mc) or {}
+    result = type(c.itemDrop) == "string" and self.oreFilter[c.itemDrop] == true and not self.modBlacklist[modName]
+  elseif self.modBlacklist[modName] then
     result = false
   elseif self.modWhitelist[modName] then
     result = true
