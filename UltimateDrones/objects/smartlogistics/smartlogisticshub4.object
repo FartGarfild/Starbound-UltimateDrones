@@ -40,5 +40,6 @@
     "/objects/smartlogistics/smartlogisticshub.lua"
   ],
   "scriptDelta": 10,
-  "tierKey": "smartlogisticshub4"
+  "tierKey": "smartlogisticshub4",
+  "retainObjectParametersInItem": true
 }

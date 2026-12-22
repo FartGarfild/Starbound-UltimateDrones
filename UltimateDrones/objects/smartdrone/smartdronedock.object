@@ -42,5 +42,6 @@
     "/objects/smartdrone/smartdronedock.lua"
   ],
   "scriptDelta": 10,
-  "tierKey": "smartdronedock"
+  "tierKey": "smartdronedock",
+  "retainObjectParametersInItem": true
 }

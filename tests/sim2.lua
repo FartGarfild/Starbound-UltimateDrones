@@ -107,6 +107,7 @@ local function makeEnv(e, params)
   env.require = function(path) if not env.__req then env.__req = {} end
     if not env.__req[path] then env.__req[path] = true; loadInto(path, env) end end
   env.config = { getParameter = function(k, def) local v = params[k]; if v == nil then return def end return v end }
+  env.object = { setConfigParameter = function(k, v) OBJPARAMS = OBJPARAMS or {}; OBJPARAMS[k] = v end }
   env.entity = { id = function() return e.id end, position = function() return { e.pos[1], e.pos[2] } end }
   env.mcontroller = { position = function() return { e.pos[1], e.pos[2] } end,
     controlApproachVelocity = function(v, f) e.ctrl = v; e.force = f end,
@@ -142,6 +143,8 @@ function SPAWN_DRONE(pos, params)
   drones[#drones + 1] = d
 end
 
+-- параметри предмета станції (як після розбирання станції з retainObjectParametersInItem)
+if PRESET then for k, v in pairs(PRESET) do CFG[k] = v end end
 local home
 if MODE == "dock" then
   home = newEntity({ kind = "object", pos = { HX, HY }, container = {} })
@@ -251,6 +254,10 @@ table.sort(bt); R.minedByType = table.concat(bt, " ")
 if MODE == "dock" and home.env.storage and home.env.storage.miningFilter then
   local f = {} for _, n in ipairs(home.env.storage.miningFilter) do if n ~= "" then f[#f + 1] = n end end
   R.storedFilter = table.concat(f, ",")
+end
+if OBJPARAMS and OBJPARAMS.miningFilter then
+  local f = {} for _, n in ipairs(OBJPARAMS.miningFilter) do if n ~= "" then f[#f + 1] = n end end
+  R.itemParamFilter = table.concat(f, ",")
 end
 local broken = 0; for x = 0, W - 1 do for y = 0, GROUND - 1 do if not tiles[K(x, y)] then broken = broken + 1 end end end
 R.brokenTiles = broken

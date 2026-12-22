@@ -106,8 +106,14 @@ local function newState(mode, defaultType, getPos, spawnPos)
       return true
     end)
     -- перемикач "заповнювати порожні скрині" (вікно сховища будь-якої станції)
-    st.logistics.fillEmpty = (storage and storage.fillEmpty) and true or false
-    st.miningFilter = (storage and type(storage.miningFilter) == "table") and storage.miningFilter or {}
+    local savedFill = config and config.getParameter and config.getParameter("fillEmpty")
+    if storage and storage.fillEmpty ~= nil then savedFill = storage.fillEmpty end
+    st.logistics.fillEmpty = savedFill and true or false
+    -- фільтр переживає розбирання станції: він зберігається і в параметрах предмета
+    -- (retainObjectParametersInItem у .object), тож нова станція з того предмета його підхоплює
+    local saved = config and config.getParameter and config.getParameter("miningFilter")
+    st.miningFilter = (storage and type(storage.miningFilter) == "table") and storage.miningFilter
+      or (type(saved) == "table" and saved) or {}
     if st.home and st.home.setOreFilter then st.home:setOreFilter(st.miningFilter) end
     message.setHandler("smartDrone_getHubOptions", function()
       return { fillEmpty = st.logistics.fillEmpty, miningFilter = st.miningFilter }
@@ -117,6 +123,7 @@ local function newState(mode, defaultType, getPos, spawnPos)
       if opts.fillEmpty ~= nil then
         st.logistics.fillEmpty = opts.fillEmpty and true or false
         if storage then storage.fillEmpty = st.logistics.fillEmpty end
+        if object and object.setConfigParameter then pcall(object.setConfigParameter, "fillEmpty", st.logistics.fillEmpty) end
         st.logistics.noDest = {}      -- одразу переглянути предмети, яким раніше не було місця
       end
       -- фільтр руди шахтарської станції (фантомні слоти у вікні сховища)
@@ -128,6 +135,7 @@ local function newState(mode, defaultType, getPos, spawnPos)
         end
         st.miningFilter = f
         if storage then storage.miningFilter = f end
+        if object and object.setConfigParameter then pcall(object.setConfigParameter, "miningFilter", f) end
         if st.home and st.home.setOreFilter then st.home:setOreFilter(f) end
       end
       return { fillEmpty = st.logistics.fillEmpty, miningFilter = st.miningFilter }

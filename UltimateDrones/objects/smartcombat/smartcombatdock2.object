@@ -41,5 +41,6 @@
   "uiConfig": "/interface/smartdrones/hub48.config",
   "frameCooldown": 5,
   "autoCloseCooldown": 3600,
-  "tierKey": "smartcombatdock2"
+  "tierKey": "smartcombatdock2",
+  "retainObjectParametersInItem": true
 }

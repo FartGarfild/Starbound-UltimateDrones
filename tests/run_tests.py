@@ -162,8 +162,13 @@ def ore_filter():
     c = sim('sim2.lua', 'dock', 'smartdronedock', 600, W=1024, extra='MINING_FILTER = { { at = 0, list = { "ironore" } }, { at = 200, list = {} } }')
     return (a['minedByType'] == 'copper=0/30 fu_exoticore=0/36 fu_strangeore=0/32 iron=32/32' and a['dupes'] == 0 and a['storedFilter'] == 'ironore'
             and b['minedByType'] == 'copper=30/30 fu_exoticore=0/36 fu_strangeore=0/32 iron=32/32' and b['storedFilter'] == 'copperore'
-            and c['minedInRadius'] == c['oresInRadius']), (a['minedByType'], b['minedByType'], c['minedByType'])
+            and c['minedInRadius'] == c['oresInRadius'] and a.get('itemParamFilter') == 'ironore'), (a['minedByType'], b['minedByType'], c['minedByType'])
 case('Шахтарська станція: фільтр руди (лише вибране, зміна фільтра, очищення)', ore_filter)
+def ore_filter_replace():
+    # станцію розібрали й поставили знову: фільтр приходить з параметрів предмета
+    r = sim('sim2.lua', 'dock', 'smartdronedock', 300, W=1024, extra='PRESET = { miningFilter = { "copperore", "", "", "" } }')
+    return r['minedByType'] == 'copper=30/30 fu_exoticore=0/36 fu_strangeore=0/32 iron=0/32', r['minedByType']
+case('Фільтр зберігається після розбирання й повторного встановлення станції', ore_filter_replace)
 def miner_ui():
     from lupa import lua53
     import json

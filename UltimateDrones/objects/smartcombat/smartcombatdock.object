@@ -41,5 +41,6 @@
   "uiConfig": "/interface/smartdrones/hub16.config",
   "frameCooldown": 5,
   "autoCloseCooldown": 3600,
-  "tierKey": "smartcombatdock"
+  "tierKey": "smartcombatdock",
+  "retainObjectParametersInItem": true
 }
