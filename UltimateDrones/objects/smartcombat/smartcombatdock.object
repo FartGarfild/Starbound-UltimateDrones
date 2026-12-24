@@ -8,8 +8,8 @@
   "price": 500,
   "printable": false,
   "race": "generic",
-  "description": "Док на 2 бойових дронів, радіус 300. Здобич і пікселі - у сховище.",
-  "shortdescription": "Бойовий док дронів I",
+  "description": "Holds 2 combat drones, radius 300. Loot and pixels go to its storage.",
+  "shortdescription": "Combat Drone Station I",
   "learnBlueprintsOnPickup": [
     "smartcombatdock2"
   ],

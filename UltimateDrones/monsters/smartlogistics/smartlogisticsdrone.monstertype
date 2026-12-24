@@ -1,7 +1,7 @@
 {
   "type": "smartlogisticsdrone",
-  "shortdescription": "Логістичний дрон",
-  "description": "Дрон, що розкладає сховище станції по скринях.",
+  "shortdescription": "Logistics Drone",
+  "description": "A drone that sorts station storage into chests.",
   "categories": [
     "smartlogisticsdrone"
   ],

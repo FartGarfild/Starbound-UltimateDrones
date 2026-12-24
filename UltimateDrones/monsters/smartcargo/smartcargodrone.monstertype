@@ -1,7 +1,7 @@
 {
   "type": "smartcargodrone",
-  "shortdescription": "Вантажний дрон",
-  "description": "Возить речі з точок 'Звідки' на логістичну станцію.",
+  "shortdescription": "Cargo Drone",
+  "description": "Hauls items from 'Source' points to the logistics station.",
   "categories": [
     "smartcargodrone"
   ],

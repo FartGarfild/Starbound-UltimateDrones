@@ -3,7 +3,24 @@
 require "/scripts/smartdrone/terminal.lua"
 require "/scripts/smartdrone/station.lua"
 
+-- Станції крафта не мають губитися, коли термінал знімають: їх список дублюється в параметри об'єкта,
+-- а retainObjectParametersInItem (.object) переносить ці параметри у знятий предмет і назад.
+local function isCraft() return ((config and config.getParameter("bufferSlots")) or 0) > 0 end
+
+local function log(fmt, ...)
+  if sb and sb.logInfo then sb.logInfo("[SmartDrones] craft terminal " .. entity.id() .. ": " .. fmt, ...) end
+end
+
+local function saveStations()
+  if not isCraft() then return end
+  local all = {}
+  for _, it in ipairs(storage.stations or {}) do all[#all + 1] = it end
+  for _, o in pairs(self.handed or {}) do all[#all + 1] = o.item end     -- віддані, але ще не підтверджені
+  if object and object.setConfigParameter then pcall(object.setConfigParameter, "stations", all) end
+end
+
 function init()
+  self.handed, self.handedId = {}, 0
   self.term = SmartDroneTerminal.new({ getPos = entity.position, selfId = entity.id() })
   self.bufferTimer = 0
   self.refreshAt = -1
@@ -40,20 +57,39 @@ function init()
     return left
   end)
   -- станції крафт-термінала: список у сховищі об'єкта, без обмеження кількості
-  storage.stations = storage.stations or {}
+  if type(storage.stations) ~= "table" then
+    local saved = isCraft() and config.getParameter("stations") or nil
+    storage.stations = {}
+    for _, it in ipairs(type(saved) == "table" and saved or {}) do table.insert(storage.stations, it) end
+  end
+  saveStations()
+  if isCraft() then log("init, stations: %s", #storage.stations) end
   message.setHandler("smartTerm_stations", function()
     return storage.stations
   end)
   message.setHandler("smartTerm_addStation", function(_, _, item)
     if type(item) ~= "table" or not item.name then return false end
     table.insert(storage.stations, item)
+    saveStations()
+    log("station added: %s (total %s)", item.name, #storage.stations)
     return true
   end)
   message.setHandler("smartTerm_removeStation", function(_, _, index, name)
     local it = storage.stations[index]
     if not it or it.name ~= name then return nil end      -- список змінився — нічого не віддаємо
     table.remove(storage.stations, index)
-    return it
+    -- вікно має підтвердити, що гравець отримав станцію; інакше (вікно закрили) вона вернеться в список
+    self.handedId = self.handedId + 1
+    self.handed[self.handedId] = { item = it, t = self.t }
+    saveStations()
+    return { item = it, token = self.handedId }
+  end)
+  message.setHandler("smartTerm_stationTaken", function(_, _, token)
+    if not self.handed[token] then return false end
+    log("station taken: %s (left %s)", self.handed[token].item.name, #storage.stations)
+    self.handed[token] = nil
+    saveStations()
+    return true
   end)
   -- крафт: забрати інгредієнти з мережі на times разів (менше, якщо стільки нема)
   message.setHandler("smartTerm_craft", function(_, _, inputs, times)
@@ -146,6 +182,7 @@ local function sweepHiddenSlots()
       if taken then
         if SmartStation.filter(taken) then
           table.insert(storage.stations, taken)
+          saveStations()
         elseif self.ensure() then
           local left = self.term:put(taken)
           if left then world.containerPutItemsAt(id, left, slot) end
@@ -159,6 +196,13 @@ end
 
 function update(dt)
   self.t = self.t + dt
+  for token, o in pairs(self.handed) do
+    if self.t - o.t > 5 then
+      self.handed[token] = nil
+      table.insert(storage.stations, o.item)
+      saveStations()
+    end
+  end
   self.sweepTimer = (self.sweepTimer or 0) - dt
   if self.sweepTimer <= 0 then
     self.sweepTimer = 1.0
@@ -185,4 +229,24 @@ function update(dt)
       end
     end
   end
+end
+
+-- Термінал зняли: станції їдуть у предметі. Якщо предмета не буде (знищено) або гра не зберегла
+-- параметр - станції випадають на землю.
+function die(smash)
+  if not isCraft() then return end
+  saveStations()
+  local all = {}
+  for _, it in ipairs(storage.stations or {}) do all[#all + 1] = it end
+  for _, o in pairs(self.handed or {}) do all[#all + 1] = o.item end
+  local saved = config.getParameter("stations")
+  if smash ~= true and config.getParameter("retainObjectParametersInItem")
+    and type(saved) == "table" and #saved == #all then
+    log("picked up, stations kept in the item: %s", #all)
+    return
+  end
+  log("destroyed, stations dropped: %s", #all)
+  for _, it in ipairs(all) do world.spawnItem(it, entity.position()) end
+  storage.stations, self.handed = {}, {}
+  saveStations()
 end

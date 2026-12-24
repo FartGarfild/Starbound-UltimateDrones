@@ -4,7 +4,7 @@
 local COLS, ROWS = 9, 6
 local PER_PAGE = COLS * ROWS
 local SORTS = { "name", "count", "category" }
-local SORT_NAMES = { name = "Назва", count = "Кількість", category = "Категорія" }
+local SORT_NAMES = { name = "Name", count = "Count", category = "Category" }
 
 -- нижній регістр для латиниці й кирилиці (string.lower кирилицю не чіпає)
 local UP = "АБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯЁЪЫЭ"
@@ -31,8 +31,8 @@ end
 local infoCache = {}
 -- ---- категорії (вкладки): за типом предмета гри + словами в його category ----
 SmartTermBuckets = { "all", "weapon", "armor", "tool", "res", "build", "furn", "food", "other" }
-SmartTermBucketNames = { all = "Усі", weapon = "Зброя", armor = "Броня", tool = "Інстр", res = "Ресур",
-  build = "Будів", furn = "Меблі", food = "Їжа", other = "Інше" }
+SmartTermBucketNames = { all = "All", weapon = "Weap", armor = "Armor", tool = "Tools", res = "Mats",
+  build = "Build", furn = "Furn", food = "Food", other = "Misc" }
 local function has(s, words)
   for _, w in ipairs(words) do if s:find(w, 1, true) then return true end end
   return false
@@ -208,7 +208,7 @@ function init()
     CraftUI.init()
   end
   draw()
-  status("^gray;Шукаю станцію...")
+  status("^gray;Looking for a station...")
 end
 
 local function requestList()
@@ -226,13 +226,13 @@ function update(dt)
     self.listPromise = nil
     if type(r) == "table" and r.hub then
       self.items = r.items or {}
-      widget.setText("net", string.format("^gray;скринь: %d", r.containers or 0))
+      widget.setText("net", string.format("^gray;chests: %d", r.containers or 0))
       if self.noHub ~= false then status("") end
       self.noHub = false
     elseif type(r) == "table" then
       self.items = {}
       self.noHub = true
-      status("^orange;Поруч нема станції. Постав термінал біля логістичної станції")
+      status("^orange;No station nearby. Place it near a logistics station")
     end
     draw()
   end
@@ -265,7 +265,7 @@ function update(dt)
       if r and (r.count or 0) > 0 then
         local cur = player.swapSlotItem()
         if not cur then player.setSwapSlotItem(r) else giveBack(r) end
-        status("^orange;Не все вмістилось: " .. r.count .. " шт. повернуто")
+        status("^orange;Not everything fit: " .. r.count .. " pcs. returned")
       else
         status("")
       end
@@ -275,8 +275,8 @@ function update(dt)
       if not ok then r = p.items end
       local back = 0
       for _, it in ipairs(r or {}) do giveBack(it); back = back + (it.count or 0) end
-      status(back > 0 and ("^orange;Скрині заповнені: " .. back .. " шт. лишилось у тебе")
-        or string.format("^green;Зсипано %d шт. (%d видів)", p.total, #p.items))
+      status(back > 0 and ("^orange;Chests are full: " .. back .. " pcs. kept")
+        or string.format("^green;Stored %d pcs. (%d kinds)", p.total, #p.items))
     end
     self.listTimer = 0
   end
@@ -352,7 +352,7 @@ function onDump()
       end
     end
   end
-  if #items == 0 then status("^gray;У тебе нема того, що вже лежить у скринях") return end
+  if #items == 0 then status("^gray;You have nothing that is already in the chests") return end
   local pr = ask("smartTerm_putMany", items)
   if not pr then for _, it in ipairs(items) do giveBack(it) end return end
   self.pending = { kind = "dump", promise = pr, items = items, total = total }

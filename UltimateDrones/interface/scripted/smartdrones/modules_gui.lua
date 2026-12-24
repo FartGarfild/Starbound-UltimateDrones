@@ -53,7 +53,7 @@ local function augmentItemFor(aug)
   for _, carrier in ipairs({ "thornsaugment", "nofallaugment", "extraspringaugment" }) do
     if pcall(root.itemConfig, carrier) then
       return { name = carrier, count = 1, parameters = {
-        shortdescription = aug.displayName or aug.name or "Аугмент",
+        shortdescription = aug.displayName or aug.name or "Augment",
         inventoryIcon = aug.displayIcon, augment = aug } }
     end
   end
@@ -75,24 +75,24 @@ local function refresh()
     self.allowed = tonumber((self.extra or {})[tostring(lv)]) or (lv - 1)
     mods = SmartDroneModStore.get(b)
     local native = nativeAugment(b)
-    local nm = native and (native.displayName or native.name) or "порожньо"
+    local nm = native and (native.displayName or native.name) or "empty"
     nm = tostring(nm):gsub("%^[^;]*;", "")
     if utf8 and utf8.len(nm) and utf8.len(nm) > 18 then nm = nm:sub(1, utf8.offset(nm, 18) - 1) .. "..." end
-    status(string.format("Рівень %d | модуль 1: %s", lv, nm))
+    status(string.format("Tier %d | module 1: %s", lv, nm))
   else
-    status("^orange;Вдягни рюкзак дронів")
+    status("^orange;Wear a drone backpack")
   end
   local native = nativeAugment(b)
   widget.setItemSlotItem("slot0", native and augmentItemFor(native) or nil)
-  widget.setText("lbl0", native and ("^#7fd9ff;" .. "Модуль 1") or "^gray;Модуль 1")
+  widget.setText("lbl0", native and ("^#7fd9ff;" .. "Module 1") or "^gray;Module 1")
   self.nativeName = native and (native.displayName or native.name) or nil
   for i = 1, SLOTS do
     local it = mods[i]
     widget.setItemSlotItem("slot" .. i, it)
     if i <= self.allowed then
-      widget.setText("lbl" .. i, "Модуль " .. (i + 1))
+      widget.setText("lbl" .. i, "Module " .. (i + 1))
     else
-      widget.setText("lbl" .. i, it and "^orange;забери" or "^gray;недоступно")
+      widget.setText("lbl" .. i, it and "^orange;take it" or "^gray;locked")
     end
   end
 end
@@ -124,16 +124,16 @@ end
 function onSlot(name)
   local i = tonumber(name:match("%d+"))
   if not i then return end
-  if not back() then status("^orange;Вдягни рюкзак дронів") return end
+  if not back() then status("^orange;Wear a drone backpack") return end
   local swap = player.swapSlotItem()
   local cur = widget.itemSlotItem(name)
-  if swap and i > self.allowed then status("^red;Цей слот недоступний на цьому рівні") return end
-  if swap and not isModule(swap) then status("^red;Це не модуль для рюкзака") return end
+  if swap and i > self.allowed then status("^red;This slot is locked at this tier") return end
+  if swap and not isModule(swap) then status("^red;This is not a backpack module") return end
   local put = nil
   if swap then
     put = cleanItem(swap)
     if (swap.count or 1) > 1 then
-      if cur then status("^red;Спершу забери модуль зі слота") return end
+      if cur then status("^red;Take the module out first") return end
       local rest = copy(swap); rest.count = swap.count - 1
       player.setSwapSlotItem(rest)
     else
@@ -148,7 +148,7 @@ function onSlot(name)
     player.setSwapSlotItem(swap)
     if sb and sb.logWarn then sb.logWarn("[SmartDrones] module slot %s not saved (%s)", i, tostring(put and put.name)) end
     refresh()
-    status("^red;Модуль не зберігся - повернув як було")
+    status("^red;Module was not saved - reverted")
     return
   end
   widget.setItemSlotItem(name, put)
@@ -177,14 +177,14 @@ end
 
 function onNative()
   local b = back()
-  if not b then status("^orange;Вдягни рюкзак дронів") return end
+  if not b then status("^orange;Wear a drone backpack") return end
   if self.nativeCheck then return end
   local native = nativeAugment(b)
   local swap = player.swapSlotItem()
   local put
   if swap then
     put = augmentConfig(swap)
-    if not put then status("^red;Це не модуль для рюкзака") return end
+    if not put then status("^red;This is not a backpack module") return end
     -- забрати один із курсора (повернемо, якщо гра не збереже)
     if (swap.count or 1) > 1 then
       local rest = copy(swap); rest.count = swap.count - 1
@@ -196,11 +196,11 @@ function onNative()
     return
   end
   local old = native and augmentItemFor(native) or nil
-  if native and not old then status("^red;Не знаю, у який предмет повернути старий модуль") return end
+  if native and not old then status("^red;Can't tell which item the old module was") return end
   player.setEquippedItem("back", withAugment(b, put))
   self.nativeCheck = { timer = 0.5, want = put and put.name or nil, was = native and native.name or nil,
     old = old, taken = swap and SmartDroneModStore.clean(swap) or nil }
-  status("^gray;Змінюю модуль 1...")
+  status("^gray;Changing module 1...")
 end
 
 function verifyNative(dt)
@@ -216,12 +216,12 @@ function verifyNative(dt)
     if sb and sb.logWarn then sb.logWarn("[SmartDrones] native augment not changed: want %s, has %s", tostring(c.want), tostring(nowName)) end
     if c.taken then player.giveItem(c.taken) end
     refresh()
-    status(c.want and "^orange;Гра не дала. Перетягни модуль на рюкзак в інвентарі"
-      or "^orange;Гра не дала. Зніми витягувачем аугментів (FU)")
+    status(c.want and "^orange;Blocked by the game. Drag it onto the pack"
+      or "^orange;Blocked. Use the augment extractor (FU)")
   else
     if c.old then player.giveItem(c.old) end
     refresh()
-    status(c.want and "^green;Модуль 1 встановлено" or "^green;Модуль 1 знято - він в інвентарі")
+    status(c.want and "^green;Module 1 installed" or "^green;Module 1 removed to inventory")
   end
 end
 

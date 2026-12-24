@@ -1,13 +1,13 @@
 -- Smart Drones: вікно сховища логістичної станції з перемикачем "заповнювати порожні скрині"
 local function show(on)
   self.fill = on
-  widget.setText("fillEmpty", on and "^green;Порожні: так" or "Порожні: ні")
+  widget.setText("fillEmpty", on and "^green;Empty: yes" or "Empty: no")
 end
 
 function init()
   self.hub = pane.containerEntityId()
   self.fill = false
-  widget.setText("fillEmpty", "Порожні: ...")
+  widget.setText("fillEmpty", "Empty: ...")
   self.promise = world.sendEntityMessage(self.hub, "smartDrone_getHubOptions")
 end
 
@@ -46,13 +46,13 @@ function onFilter(name)
   showFilter(list)
   local any = false
   for k = 1, FILTER do if self.filter[k] then any = true end end
-  widget.setText("statusMessage", any and "^gray;Дрони добувають лише вибране" or "^gray;Фільтр порожній: добувають усе")
+  widget.setText("statusMessage", any and "^gray;Drones mine only what is selected" or "^gray;Filter is empty: everything is mined")
   self.promise = world.sendEntityMessage(self.hub, "smartDrone_setHubOptions", { miningFilter = list })
 end
 
 function onToggleFill()
   local want = not self.fill
   show(want)
-  widget.setText("statusMessage", want and "^gray;Предмети без своєї скрині підуть у порожні скрині 'Куди'" or "^gray;Предмети без своєї скрині лишаються тут")
+  widget.setText("statusMessage", want and "^gray;Unsorted items go to empty 'Destination' chests" or "^gray;Items without a matching chest stay here")
   self.promise = world.sendEntityMessage(self.hub, "smartDrone_setHubOptions", { fillEmpty = want })
 end

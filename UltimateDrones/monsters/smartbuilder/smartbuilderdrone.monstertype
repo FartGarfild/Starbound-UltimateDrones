@@ -1,7 +1,7 @@
 {
   "type": "smartbuilderdrone",
-  "shortdescription": "Тарган-будівельник",
-  "description": "Будує з твоїх блоків. Коли ти довго стоїш - сідає поруч і п'є текілу.",
+  "shortdescription": "Builder Cockroach",
+  "description": "Builds with your blocks. When you idle, it sits down and drinks tequila.",
   "categories": [
     "smartbuilderdrone"
   ],

@@ -81,8 +81,10 @@ end
 for t = 1, SECONDS * 60 do
   if t == 60 * 5 then PLAYER_POS = { 100, 100 } end      -- гравець пішов додому
   if SCENARIO == "removeSource" and t == 60 * 60 then entities[srcMarker.id] = nil end  -- маркер зник (без die)
+  if t == 60 * (SECONDS - 90) then CARGO_BEFORE = #drones end
   stepAll(1 / 60)
 end
+CARGO_LATE = #drones - (CARGO_BEFORE or 0)
 
 local function contents(e)
   local out = {}
@@ -108,6 +110,7 @@ for _, d in ipairs(drones) do if entities[d.id] then kinds[d.mtype] = (kinds[d.m
 R.drones = fmt(kinds)
 R.unloadedDrones = UNLOADED_DRONES
 R.lost = LOST or 0
+R.cargoLate = CARGO_LATE
 R.farUpdatesAfterLeave = farUpdatesAfterLeave
 local reg = {}; for k in pairs(PROPS.smartdrones_sources or {}) do reg[#reg + 1] = k end; table.sort(reg)
 R.sourceRegistry = table.concat(reg, " ")

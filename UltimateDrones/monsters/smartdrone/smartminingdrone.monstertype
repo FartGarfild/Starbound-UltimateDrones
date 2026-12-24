@@ -1,7 +1,7 @@
 {
   "type": "smartminingdrone",
-  "shortdescription": "Шахтарський дрон",
-  "description": "Розумний дрон, що сам шукає й видобуває руду.",
+  "shortdescription": "Mining Drone",
+  "description": "A smart drone that finds and mines ore by itself.",
   "categories": [
     "smartminingdrone"
   ],

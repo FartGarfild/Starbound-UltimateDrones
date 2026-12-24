@@ -6,8 +6,8 @@
   "rarity": "Legendary",
   "category": "backwear",
   "tooltipKind": "back",
-  "description": "8 тарганів-будівельників, радіус 120. Дихання, стихії +60%, фіз. +20%, імунітети.",
-  "shortdescription": "Рюкзак тарганів-будівельників IV",
+  "description": "8 builder cockroaches, radius 120. Breathing, elements +60%, phys. +20%, immunities.",
+  "shortdescription": "Cockroach Builder Backpack IV",
   "maleFrames": "back4.png",
   "femaleFrames": "back4.png",
   "statusEffects": [

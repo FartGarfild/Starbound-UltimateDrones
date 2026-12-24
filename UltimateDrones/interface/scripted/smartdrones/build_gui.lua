@@ -4,13 +4,13 @@
 require "/scripts/smartdrone/buildshape.lua"
 local PROPERTY = "smartdrones_build"
 
-local SHAPE_NAMES = { fill = "Суцільна (стіна / підлога)", frame = "Рамка по контуру", room = "Кімната" }
+local SHAPE_NAMES = { fill = "Solid (wall / floor)", frame = "Outline frame", room = "Room" }
 local SHAPE_INFO = {
-  fill = "^gray;Заповнює весь прямокутник. Висота 1 - підлога, ширина 1 - стіна.",
-  frame = "^gray;Лише контур прямокутника.",
-  room = "^gray;Стіни, підлога й стеля спереду + суцільний фон усередині."
+  fill = "^gray;Fills the whole rectangle. Height 1 - floor, width 1 - wall.",
+  frame = "^gray;Only the outline of the rectangle.",
+  room = "^gray;Walls, floor and ceiling + full background inside."
 }
-local LAYER_NAMES = { both = "Обидва шари", fg = "Лише передній", bg = "Лише задній" }
+local LAYER_NAMES = { both = "Both layers", fg = "Foreground only", bg = "Background only" }
 
 local function nextOf(list, v)
   for i, x in ipairs(list) do
@@ -55,21 +55,21 @@ local function refresh()
   local j = self.job
   if j.a and j.b then
     local r = SmartBuildShape.rect(j.a, j.b)
-    widget.setText("corners", string.format("Кут 1: %d, %d   Кут 2: %d, %d   ^#ffd24a;%d x %d",
+    widget.setText("corners", string.format("Corner 1: %d, %d   Corner 2: %d, %d   ^#ffd24a;%d x %d",
       j.a[1], j.a[2], j.b[1], j.b[2], r.x1 - r.x0 + 1, r.y1 - r.y0 + 1))
   else
-    widget.setText("corners", string.format("Кут 1: %s   Кут 2: %s",
-      j.a and (j.a[1] .. ", " .. j.a[2]) or "^red;нема^reset;",
-      j.b and (j.b[1] .. ", " .. j.b[2]) or "^red;нема^reset;"))
+    widget.setText("corners", string.format("Corner 1: %s   Corner 2: %s",
+      j.a and (j.a[1] .. ", " .. j.a[2]) or "^red;none^reset;",
+      j.b and (j.b[1] .. ", " .. j.b[2]) or "^red;none^reset;"))
   end
   widget.setText("shape", SHAPE_NAMES[j.shape])
   widget.setText("shapeinfo", SHAPE_INFO[j.shape])
   widget.setText("layers", LAYER_NAMES[j.layers])
-  widget.setText("door", j.shape == "room" and (j.door and "Так (3 тайли зліва)" or "Ні") or "-")
+  widget.setText("door", j.shape == "room" and (j.door and "Yes (3 tiles, left)" or "No") or "-")
   widget.setItemSlotItem("slot_fg", j.fgItem and { name = j.fgItem, count = 1 } or nil)
   widget.setItemSlotItem("slot_bg", j.bgItem and { name = j.bgItem, count = 1 } or nil)
   widget.setText("name_fg", itemName(j.fgItem))
-  widget.setText("name_bg", j.bgItem and itemName(j.bgItem) or (j.fgItem and "^gray;(як передній)" or ""))
+  widget.setText("name_bg", j.bgItem and itemName(j.bgItem) or (j.fgItem and "^gray;(same as front)" or ""))
   -- скільки блоків треба за планом (без урахування вже зайнятих тайлів)
   if j.a and j.b then
     local need = {}
@@ -77,10 +77,10 @@ local function refresh()
     local parts = {}
     for item, n in pairs(need) do
       local have = player.hasCountOfItem({ name = item, count = 1 }) or 0
-      parts[#parts + 1] = string.format("%s %d (є %s%d^reset;)", itemName(item), n, have >= n and "^green;" or "^red;", have)
+      parts[#parts + 1] = string.format("%s %d (have %s%d^reset;)", itemName(item), n, have >= n and "^green;" or "^red;", have)
     end
     table.sort(parts)
-    widget.setText("need", #parts > 0 and ("Треба (макс.): " .. table.concat(parts, ", ")) or "^gray;Вибери блок для потрібного шару")
+    widget.setText("need", #parts > 0 and ("Need (max): " .. table.concat(parts, ", ")) or "^gray;Pick a block for the layer")
   else
     widget.setText("need", "")
   end
@@ -88,37 +88,37 @@ end
 
 local function showStatus(s)
   if not self.job.active then
-    widget.setText("status", "^gray;Не будується. Натисни 'Будувати'.")
+    widget.setText("status", "^gray;Not building. Press 'Build'.")
     widget.setText("status2", "")
     return
   end
   if s == "nopack" then
-    widget.setText("status", "^red;Одягни рюкзак дронів-будівельників.")
+    widget.setText("status", "^red;Wear a Cockroach Builder Backpack.")
     widget.setText("status2", "")
     return
   end
   if type(s) ~= "table" or not s.active then
-    widget.setText("status", "^gray;Рюкзак готує завдання...")
+    widget.setText("status", "^gray;Preparing the job...")
     widget.setText("status2", "")
     return
   end
   local left = s.todo or 0
-  widget.setText("status", string.format("%sПоставлено %d/%d, було зайнято %d, лишилось %d",
-    s.done and "^green;Готово! ^reset;" or "", s.placed or 0, s.total or 0, s.skipped or 0, left))
+  widget.setText("status", string.format("%sPlaced %d/%d, occupied %d, left %d",
+    s.done and "^green;Done! ^reset;" or "", s.placed or 0, s.total or 0, s.skipped or 0, left))
   local extra = {}
   if s.missing and #s.missing > 0 then
     local names = {}
     for _, m in ipairs(s.missing) do names[#names + 1] = itemName(m) end
-    extra[#extra + 1] = "^red;Бракує: " .. table.concat(names, ", ") .. "^reset;"
+    extra[#extra + 1] = "^red;Missing: " .. table.concat(names, ", ") .. "^reset;"
   end
   if (s.far or 0) > 0 then
-    extra[#extra + 1] = string.format("^orange;Далеко: %d^reset;", s.far)
+    extra[#extra + 1] = string.format("^orange;Too far: %d^reset;", s.far)
   end
   if (s.notblock or 0) > 0 then
-    extra[#extra + 1] = string.format("^red;Не блок: %d^reset;", s.notblock)
+    extra[#extra + 1] = string.format("^red;Not a block: %d^reset;", s.notblock)
   end
   if (s.failed or 0) > 0 then
-    extra[#extra + 1] = string.format("^orange;Не ставиться: %d^reset;", s.failed)
+    extra[#extra + 1] = string.format("^orange;Can't place: %d^reset;", s.failed)
   end
   widget.setText("status2", table.concat(extra, " | "))
 end
@@ -180,7 +180,7 @@ local function setSlot(field)
       self.job[field] = held.name
       touch()
     else
-      widget.setText("status2", "^red;Дрони не вміють ставити: " .. itemName(held.name))
+      widget.setText("status2", "^red;Drones can't place: " .. itemName(held.name))
       return
     end
   end
@@ -194,11 +194,11 @@ function onClearBg() self.job.bgItem = nil; touch(); refresh() end
 function onStart()
   local j = self.job
   if not (j.a and j.b) then
-    widget.setText("status", "^red;Спершу постав два кути інструментом будівника.")
+    widget.setText("status", "^red;Set two corners with the Builder's Tool first.")
     return
   end
   if #SmartBuildShape.tiles(j) == 0 then
-    widget.setText("status", "^red;Нема що будувати: вибери блок для потрібного шару.")
+    widget.setText("status", "^red;Nothing to build: pick a block for the layer.")
     return
   end
   j.active = true

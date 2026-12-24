@@ -6,8 +6,8 @@
   "rarity": "Legendary",
   "category": "backwear",
   "tooltipKind": "back",
-  "description": "12 дронів-шахтарів, радіус 120. Дихання, стихії +60%, фіз. +20%, імунітети.",
-  "shortdescription": "Рюкзак шахтарських дронів IV",
+  "description": "12 mining drones, radius 120. Breathing, elements +60%, phys. +20%, immunities.",
+  "shortdescription": "Mining Drone Backpack IV",
   "learnBlueprintsOnPickup": [
     "smartcombopack4"
   ],

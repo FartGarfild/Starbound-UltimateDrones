@@ -9,8 +9,8 @@
   "price": 800,
   "printable": false,
   "race": "generic",
-  "description": "Док на 4 дронів-шахтарів, радіус 600. Видобуток - у сховище.",
-  "shortdescription": "Док шахтарських дронів II",
+  "description": "Holds 4 mining drones, radius 600. Ore goes to its storage.",
+  "shortdescription": "Mining Drone Station II",
   "learnBlueprintsOnPickup": [
     "smartdronedock3"
   ],

@@ -9,8 +9,8 @@
   "price": 400,
   "printable": false,
   "race": "generic",
-  "description": "Термінал складу + крафт з мережі. Станцій - скільки завгодно (кнопка 'Станції'). Потрібен make_recipe_index.py.",
-  "shortdescription": "Крафт-термінал",
+  "description": "Storage Terminal + crafting from the network. Holds any number of stations. Needs make_recipe_index.py.",
+  "shortdescription": "Crafting Terminal",
   "inventoryIcon": "smartcraftterminalicon.png",
   "orientations": [
     {
@@ -212,5 +212,6 @@
     "/objects/smartterminal/smartterminal.lua"
   ],
   "scriptDelta": 10,
-  "bufferSlots": 7
+  "bufferSlots": 7,
+  "retainObjectParametersInItem": true
 }

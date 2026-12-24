@@ -21,7 +21,7 @@ local function draw()
     local f = SmartStation.filter(it)
     if f then for _, g in ipairs(f.filter) do if not groups[g] then groups[g] = true; n = n + 1 end end end
   end
-  widget.setText("count", string.format("Станцій: %d  ^gray;(груп рецептів: %d)", #list, n))
+  widget.setText("count", string.format("Stations: %d  ^gray;(recipe groups: %d)", #list, n))
 end
 
 local function refresh()
@@ -51,18 +51,19 @@ function update(dt)
     local r = ok and p.promise:result() or nil
     if p.kind == "add" then
       if r == true then
-        status("^green;Додано: " .. (SmartStation.filter(p.item) or {}).label)
+        status("^green;Added: " .. (SmartStation.filter(p.item) or {}).label)
       else
         -- не додалося: повернути предмет
         if not player.swapSlotItem() then player.setSwapSlotItem(p.item) else player.giveItem(p.item) end
-        status("^red;Не вдалося додати")
+        status("^red;Could not add it")
       end
     elseif p.kind == "remove" then
-      if type(r) == "table" then
-        if not player.swapSlotItem() then player.setSwapSlotItem(r) else player.giveItem(r) end
+      if type(r) == "table" and r.item then
+        if not player.swapSlotItem() then player.setSwapSlotItem(r.item) else player.giveItem(r.item) end
+        world.sendEntityMessage(self.term, "smartTerm_stationTaken", r.token)
         status("")
       else
-        status("^orange;Список змінився, спробуй ще раз")
+        status("^orange;The list has changed, try again")
       end
     end
     refresh()
@@ -75,7 +76,7 @@ function onSlot(name)
   if self.pending then return end
   local held = player.swapSlotItem()
   if held then
-    if not SmartStation.filter(held) then status("^red;Це не станція крафту") return end
+    if not SmartStation.filter(held) then status("^red;Not a crafting station") return end
     player.setSwapSlotItem(nil)
     self.pending = { kind = "add", item = held, promise = world.sendEntityMessage(self.term, "smartTerm_addStation", held) }
     return

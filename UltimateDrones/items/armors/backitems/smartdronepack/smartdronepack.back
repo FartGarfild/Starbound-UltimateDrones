@@ -6,8 +6,8 @@
   "rarity": "Uncommon",
   "category": "backwear",
   "tooltipKind": "back",
-  "description": "2 дронів-шахтарів, радіус 30. Дихання, стихії +20%, фіз. +5%.",
-  "shortdescription": "Рюкзак шахтарських дронів I",
+  "description": "2 mining drones, radius 30. Breathing, elements +20%, phys. +5%.",
+  "shortdescription": "Mining Drone Backpack I",
   "learnBlueprintsOnPickup": [
     "smartdronepack2",
     "smartcombopack"

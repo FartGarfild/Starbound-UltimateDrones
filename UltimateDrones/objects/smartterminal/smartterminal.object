@@ -9,8 +9,8 @@
   "price": 400,
   "printable": false,
   "race": "generic",
-  "description": "Показує вміст мережі станції: брати, класти, сортувати. Покладене в буфер іде в скрині.",
-  "shortdescription": "Термінал складу",
+  "description": "Shows the station network: take, put, sort. Items in the buffer go to chests.",
+  "shortdescription": "Storage Terminal",
   "inventoryIcon": "smartterminalicon.png",
   "orientations": [
     {

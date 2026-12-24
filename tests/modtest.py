@@ -59,7 +59,7 @@ def check(n,c):
 cbs={w['callback'] for w in pane['gui'].values() if 'callback' in w}
 check(f'колбеки вікна є в скрипті: {sorted(cbs)}', all(G[c] is not None for c in cbs) and set(pane['scriptWidgetCallbacks'])>=cbs)
 G.init()
-check(f'рюкзак III: {G.TEXT["status"]} | підписи {[G.TEXT["lbl%d"%i] for i in (1,2,3)]}', G.self.allowed==2 and G.TEXT['lbl3'].endswith('недоступно'))
+check(f'рюкзак III: {G.TEXT["status"]} | підписи {[G.TEXT["lbl%d"%i] for i in (1,2,3)]}', G.self.allowed==2 and G.TEXT['lbl3'].endswith('locked'))
 G.SWAP=item('extraspringaugment'); G.onSlot('slot1')
 check(f'пружина в слот 1 -> рюкзак {mods()}, курсор {swap()}', mods()=={'1':('extraspringaugment',1)} and swap() is None)
 G.SWAP=item('ironore',5); G.onSlot('slot2')
@@ -116,7 +116,7 @@ G.SWAP=None
 G.BACK=L.table_from({'name':'smartcombopack4','count':1,'parameters':{}}, recursive=True); G.update(0.1)
 G.PROP_BROKEN=True
 G.SWAP=item('extragravityaugment'); G.onSlot('slot3')
-check(f'не зберіглося -> модуль лишився на курсорі {swap()}: {G.TEXT["status"]}', swap()==('extragravityaugment',1) and 'не зберігся' in G.TEXT['status'] and '3' not in mods())
+check(f'не зберіглося -> модуль лишився на курсорі {swap()}: {G.TEXT["status"]}', swap()==('extragravityaugment',1) and 'was not saved' in G.TEXT['status'] and '3' not in mods())
 G.PROP_BROKEN=False
 
 # --- модуль 1: рідний слот аугменту на рюкзаку ---
@@ -128,7 +128,7 @@ check(f'модуль 1 видно у вікні: слот {G.SLOTS["slot0"].name
 G.EQUIP_WORKS=False
 G.onNative('slot0')
 for _ in range(10): G.update(0.1)
-check(f'гра не дала змінити рюкзак -> модуль не задвоєно, підказка: «{G.TEXT["status"]}»', len(list(G.GIVEN.values()))==0 and 'витягувач' in G.TEXT['status'])
+check(f'гра не дала змінити рюкзак -> модуль не задвоєно, підказка: «{G.TEXT["status"]}»', len(list(G.GIVEN.values()))==0 and 'extractor' in G.TEXT['status'])
 G.EQUIP_WORKS=True
 G.onNative('slot0')
 for _ in range(10): G.update(0.1)

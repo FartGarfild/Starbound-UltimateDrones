@@ -9,8 +9,8 @@
   "price": 2400,
   "printable": false,
   "race": "generic",
-  "description": "8 вантажних дронів возять усе з маркерів 'Звідки' (до 1500) сюди; сортувальники - у 'Куди'.",
-  "shortdescription": "Логістична станція IV",
+  "description": "8 cargo drones haul items from Source Markers (up to 1500); sorters fill your chests.",
+  "shortdescription": "Logistics Station IV",
   "learnBlueprintsOnPickup": [],
   "inventoryIcon": "smartlogisticshub4icon.png",
   "orientations": [

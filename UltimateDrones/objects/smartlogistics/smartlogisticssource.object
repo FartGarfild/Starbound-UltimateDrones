@@ -8,8 +8,8 @@
   "price": 20,
   "printable": false,
   "race": "generic",
-  "description": "Маркер 'Звідки': постав біля скрині - вантажні дрони станції забиратимуть звідти все.",
-  "shortdescription": "Маркер 'Звідки'",
+  "description": "Place next to a chest: cargo drones will haul everything out of it.",
+  "shortdescription": "Source Marker",
   "inventoryIcon": "smartlogisticssourceicon.png",
   "lightColor": [
     110,

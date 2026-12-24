@@ -6,8 +6,8 @@
   "rarity": "Uncommon",
   "category": "backwear",
   "tooltipKind": "back",
-  "description": "2 тарганів-будівельників, радіус 40. Дихання, стихії +20%, фіз. +5%.",
-  "shortdescription": "Рюкзак тарганів-будівельників I",
+  "description": "2 builder cockroaches, radius 40. Breathing, elements +20%, phys. +5%.",
+  "shortdescription": "Cockroach Builder Backpack I",
   "maleFrames": "back1.png",
   "femaleFrames": "back1.png",
   "statusEffects": [

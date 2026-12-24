@@ -1,7 +1,7 @@
 {
   "type": "smartcombatdrone",
-  "shortdescription": "Бойовий дрон",
-  "description": "Дрон, що атакує агресивних монстрів.",
+  "shortdescription": "Combat Drone",
+  "description": "A drone that attacks hostile monsters.",
   "categories": [
     "smartcombatdrone"
   ],

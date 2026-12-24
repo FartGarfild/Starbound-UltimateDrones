@@ -5,7 +5,7 @@
 require "/scripts/smartdrone/station.lua"
 CraftUI = {}
 local CRAFT_SORTS = { "ready", "name" }
-local CRAFT_SORT_NAMES = { ready = "Доступні", name = "Назва" }
+local CRAFT_SORT_NAMES = { ready = "Craftable", name = "Name" }
 local INGR = 8
 
 local function copy(v)
@@ -39,7 +39,7 @@ function CraftUI.init()
   self.stationKey = nil
   self.known = {}
   self.groups = {}
-  widget.setText("modeBtn", "Крафт")
+  widget.setText("modeBtn", "Craft")
   CraftUI.showMode()
 end
 
@@ -48,7 +48,7 @@ function CraftUI.showMode()
   for _, w in ipairs({ "stBtn", "stLbl", "selName", "x1", "x10", "xmax", "money", "planLbl" }) do widget.setVisible(w, craft) end
   for i = 0, INGR - 1 do widget.setVisible("g" .. i, craft); widget.setVisible("gc" .. i, craft) end
   for _, w in ipairs({ "itemGrid", "bufLbl", "help", "dump" }) do widget.setVisible(w, not craft) end
-  widget.setText("modeBtn", craft and "Склад" or "Крафт")
+  widget.setText("modeBtn", craft and "Storage" or "Craft")
 end
 
 -- які групи рецептів дають станції в слотах (+ ручний крафт "plain")
@@ -80,7 +80,7 @@ local function refreshStations()
   self.groups = groups
   self.badStations = bad
   self.page = 1
-  widget.setText("stBtn", string.format("Станції: %d", #items))
+  widget.setText("stBtn", string.format("Stations: %d", #items))
 end
 
 local function known(name)
@@ -255,7 +255,7 @@ local function planText(steps)
     parts[#parts + 1] = string.format("%s x%d", Term.info(s.r.o).label, (s.r.c or 1) * s.t)
   end
   local s = table.concat(parts, ", ")
-  if #steps - 1 > shown then s = s .. string.format(" і ще %d", #steps - 1 - shown) end
+  if #steps - 1 > shown then s = s .. string.format(" and %d more", #steps - 1 - shown) end
   return s
 end
 
@@ -297,7 +297,7 @@ local function drawSelected()
   widget.setText("planLbl", "")
   widget.setText("money", "")
   if not s then
-    widget.setText("selName", "^gray;Вибери рецепт у списку")
+    widget.setText("selName", "^gray;Pick a recipe from the list")
     return
   end
   local r = s.r
@@ -310,7 +310,7 @@ local function drawSelected()
     self.selPlan = { key = key, ok = ok0, steps = steps0, missing = missing0 }
   end
   local ok, steps, missing = self.selPlan.ok, self.selPlan.steps, self.selPlan.missing
-  widget.setText("selName", string.format("%s x%d  ^gray;(одразу: %d)", Term.info(r.o).label, r.c or 1, direct))
+  widget.setText("selName", string.format("%s x%d  ^gray;(ready: %d)", Term.info(r.o).label, r.c or 1, direct))
   for i, inp in ipairs(r.i or {}) do
     if i > INGR then break end
     local h = have[inp[1]] or 0
@@ -320,21 +320,21 @@ local function drawSelected()
     widget.setText("gc" .. (i - 1), string.format("%s%s/%d", col, Term.fmt(h), inp[2]))
   end
   if ok and #steps > 1 then
-    widget.setText("planLbl", "^orange;Спершу: " .. planText(steps))
+    widget.setText("planLbl", "^orange;First: " .. planText(steps))
   elseif not ok then
     local m = {}
     for name, n in pairs(missing) do
-      m[#m + 1] = string.format("%s %d", name == "pixels" and "пікс." or Term.info(name).label, n)
+      m[#m + 1] = string.format("%s %d", name == "pixels" and "px" or Term.info(name).label, n)
     end
     table.sort(m)
-    widget.setText("planLbl", "^red;Бракує: " .. table.concat(m, ", "))
+    widget.setText("planLbl", "^red;Missing: " .. table.concat(m, ", "))
   else
     widget.setText("planLbl", "")
   end
   local m = {}
   for cur, amt in pairs(r.m or {}) do
     local ok, n = pcall(player.currency, cur)
-    m[#m + 1] = string.format("%s%d^reset; %s", ((ok and n) or 0) >= amt and "^green;" or "^red;", amt, cur == "money" and "пікс." or cur)
+    m[#m + 1] = string.format("%s%d^reset; %s", ((ok and n) or 0) >= amt and "^green;" or "^red;", amt, cur == "money" and "px" or cur)
   end
   widget.setText("money", table.concat(m, " "))
 end
@@ -361,9 +361,9 @@ function CraftUI.draw()
   end
   drawSelected()
   if not self.index then
-    Term.status("^orange;Нема списку рецептів: запусти make_recipe_index.py (див. README)")
+    Term.status("^orange;No recipe list: run make_recipe_index.py (see README)")
   elseif (self.badStations or 0) > 0 then
-    Term.status("^orange;Не станція в слоті: " .. self.badStations)
+    Term.status("^orange;Not a station in slot: " .. self.badStations)
   end
 end
 
@@ -401,15 +401,15 @@ end
 
 local function craft(n)
   local s = self.selected
-  if not s then Term.status("^gray;Спершу вибери рецепт") return end
+  if not s then Term.status("^gray;Pick a recipe first") return end
   local k = maxPlan(s.r, n)
-  if k <= 0 then Term.status("^red;Не вистачає ресурсів навіть із проміжним крафтом") return end
+  if k <= 0 then Term.status("^red;Not enough resources") return end
   local _, steps = CraftUI.plan(s.r, k, false)
   -- є проміжні кроки: показати план і чекати другого натискання
   local key = tostring(s.r) .. ":" .. k
   if #steps > 1 and self.confirm ~= key then
     self.confirm = key
-    Term.status(string.format("^orange;x%d через: %s. Натисни ще раз", k, planText(steps)))
+    Term.status(string.format("^orange;x%d via: %s. Press again", k, planText(steps)))
     return
   end
   self.confirm = nil
@@ -420,7 +420,7 @@ local function craft(n)
   local pr = Term.ask("smartTerm_craftPlan", msg)
   if not pr then return end
   self.pending = { kind = "craft", promise = pr, recipe = s.r, steps = steps }
-  Term.status("^gray;Крафчу...")
+  Term.status("^gray;Crafting...")
 end
 
 function onCraft1() craft(1) end
@@ -441,8 +441,8 @@ function CraftUI.onCraftDone(ok, r, p)
   end
   local t = ok and type(r) == "table" and r.times or 0
   if not t or t <= 0 or (r.failed and r.failed > 0) then
-    Term.status(done > 0 and string.format("^orange;Зупинено на кроці %d: щось зникло зі скринь. Зроблене - у скринях", done + 1)
-      or "^red;Не вийшло: інгредієнти зникли зі скринь")
+    Term.status(done > 0 and string.format("^orange;Stopped at step %d: items left the chests. Results are in chests", done + 1)
+      or "^red;Failed: ingredients left the chests")
     return
   end
   local rec = p.recipe
@@ -461,9 +461,9 @@ function CraftUI.onCraftDone(ok, r, p)
   if lost > 0 then
     local pos = world.entityPosition(player.id())
     world.sendEntityMessage(self.term, "smartTerm_rescue", rec.o, lost, pos)
-    Term.status(string.format("^green;Готово: %d шт.^reset; Інвентар повний - %d шт. у скрині", total, lost))
+    Term.status(string.format("^green;Done: %d pcs.^reset; Inventory full - %d pcs. to chests", total, lost))
   else
-    Term.status(string.format("^green;Готово: %d шт. %s", total, Term.info(rec.o).label))
+    Term.status(string.format("^green;Done: %d pcs. %s", total, Term.info(rec.o).label))
   end
 end
 

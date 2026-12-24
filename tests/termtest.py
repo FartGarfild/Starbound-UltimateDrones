@@ -164,12 +164,12 @@ def slots():
         if it: out.append((it.name, num(G.TEXT['c%d' % i])))
     return out
 s = slots()
-check(f'мережа: сховище станції + 2 скрині «Куди» = {G.TEXT["net"]}', 'скринь: 3' in str(G.TEXT['net']))
+check(f'мережа: сховище станції + 2 скрині «Куди» = {G.TEXT["net"]}', 'chests: 3' in str(G.TEXT['net']))
 check(f'спільний список, сортування за назвою: {s}', s[:2] == [('coalore', 1800), ('ironore', 700)] and ('copperore', 99) not in s)
 check('мечі з різними параметрами — окремі позиції', [x for x in s if x[0]=='sword'] == [('sword',1),('sword',1)])
 # сортування за кількістю
 G.UENV.onSort(); G.tick(1)
-check(f'сортування «Кількість»: {slots()[:2]}', G.TEXT['sort']=='Кількість' and slots()[0]==('coalore',1800))
+check(f'сортування «Кількість»: {slots()[:2]}', G.TEXT['sort']=='Count' and slots()[0]==('coalore',1800))
 G.UENV.onSort(); G.UENV.onSort(); G.tick(1)
 # пошук кирилицею
 G.SEARCH = 'ЗАЛІЗ'; G.UENV.onSearch(); G.tick(1)
@@ -195,7 +195,7 @@ check(f'новий предмет із курсора -> сховище стан
 # зсипати схоже: вугілля й залізо з інвентаря, землю (300 в інвентарі, вже є в мережі) теж; фарбу (нема в мережі) — ні
 L.execute('INV.dirtmaterial = 50'); G.tick(6)
 G.UENV.onDump(); G.tick(3)
-check(f'«Зсипати схоже»: інвентар {dict(G.INV)} ; статус «{G.TEXT["status"]}»', G.INV['coalore']==0 and G.INV['ironore']==0 and G.INV['dirtmaterial']==0 and G.INV['glowpaint']==7 and 'Зсипано' in G.TEXT['status'])
+check(f'«Зсипати схоже»: інвентар {dict(G.INV)} ; статус «{G.TEXT["status"]}»', G.INV['coalore']==0 and G.INV['ironore']==0 and G.INV['dirtmaterial']==0 and G.INV['glowpaint']==7 and 'Stored' in G.TEXT['status'])
 check(f'вугілля пішло в скриню з вугіллям, залізо — у скриню з рудами', G.total('coalore')==1800-1+250 and sum(it.count for it in G.C2.slots.values() if it.name=='ironore')==740)
 # буфер: покладене в термінал іде в мережу
 L.execute('TERM.slots[0] = { name = "glowpaint", count = 7 }; INV.glowpaint = 0')
@@ -205,13 +205,13 @@ check(f'буфер термінала порожній, фарба в мереж
 L.execute('for _, e in pairs({HUB, C1, C2}) do for s = 0, e.size - 1 do if not e.slots[s] then e.slots[s] = { name = "dirtmaterial", count = 1000 } end end end')
 L.execute('SWAP = { name = "copperore", count = 500 }')
 G.UENV.onItem('i3'); G.tick(3)
-check(f'усе повне -> мідь лишилась у курсорі: {G.SWAP.name if G.SWAP else None} x{G.SWAP.count if G.SWAP else 0}; «{G.TEXT["status"]}»', G.SWAP and G.SWAP.count==500 and 'повернуто' in G.TEXT['status'])
+check(f'усе повне -> мідь лишилась у курсорі: {G.SWAP.name if G.SWAP else None} x{G.SWAP.count if G.SWAP else 0}; «{G.TEXT["status"]}»', G.SWAP and G.SWAP.count==500 and 'returned' in G.TEXT['status'])
 L.execute('TERM.slots[3] = { name = "copperore", count = 20 }')
 G.tick(5)
 check('буфер, коли мережа повна, тримає предмет у собі', G.TERM.slots[3] and G.TERM.slots[3].count==20)
 # без станції
 L.execute('ENT[10] = nil'); G.tick(6)
-check(f'без станції — підказка: «{G.TEXT["status"]}»', 'нема станції' in G.TEXT['status'])
+check(f'без станції — підказка: «{G.TEXT["status"]}»', 'No station' in G.TEXT['status'])
 
 # кількість понад 1000: у слоті 1 шт., підпис — справжня кількість
 fmt = G.UENV.SmartTermFmt
@@ -234,8 +234,8 @@ TENV = newEnv(TERM); loadInto("/objects/smartterminal/smartterminal.lua", TENV);
 UENV.init()
 ''')
 G.tick(8)
-check(f'120 скринь у 6 рядах, станція з краю: {G.TEXT["net"]}, вугілля {slots()[:1]}', 'скринь: 121' in str(G.TEXT['net']) and slots()[0] == ('coalore', 120000))
-check(f'після завантаження немає «Шукаю станцію»: «{G.TEXT["status"]}»', 'Шукаю' not in str(G.TEXT['status']))
+check(f'120 скринь у 6 рядах, станція з краю: {G.TEXT["net"]}, вугілля {slots()[:1]}', 'chests: 121' in str(G.TEXT['net']) and slots()[0] == ('coalore', 120000))
+check(f'після завантаження немає «Шукаю станцію»: «{G.TEXT["status"]}»', 'Looking' not in str(G.TEXT['status']))
 cbs = {w[k] for w in pane['gui'].values() for k in ('callback','rightClickCallback','enterKey','escapeKey') if k in w}
 check('усі колбеки є в скрипті вікна', all(G.UENV[c] is not None for c in cbs) and set(pane['scriptWidgetCallbacks']) >= cbs)
 print('\nУСЕ ГАРАЗД' if ok else '\nЄ ПОМИЛКИ')

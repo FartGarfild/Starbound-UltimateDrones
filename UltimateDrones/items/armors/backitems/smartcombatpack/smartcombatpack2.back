@@ -6,8 +6,8 @@
   "rarity": "Rare",
   "category": "backwear",
   "tooltipKind": "back",
-  "description": "4 бойових дронів, радіус 60. Дихання, стихії +40%, фіз. +10%.",
-  "shortdescription": "Бойовий рюкзак дронів II",
+  "description": "4 combat drones, radius 60. Breathing, elements +40%, phys. +10%.",
+  "shortdescription": "Combat Drone Backpack II",
   "learnBlueprintsOnPickup": [
     "smartcombatpack3",
     "smartcombopack2"

@@ -1,63 +1,47 @@
 # Ultimate Drones — Starbound
 
-Мод для Starbound (розрахований на **Frackin Universe**): автономні дрони, які самі добувають руду, б'ються з монстрами й возять речі по складах.
+[Українською](README.uk.md)
 
-## Що є в моді
+Autonomous drones for Starbound, built for **Frackin Universe**: they mine ore, fight monsters, haul and sort items, and build for you.
 
-| | Що робить |
+| | What it does |
 |---|---|
-| **Шахтарські станції I–IV** | Дрони шукають руду навколо станції, бурять і складають видобуток у сховище станції. Руда визначається універсально — будь-який тайловий мод з `itemDrop`, тож працює з FU та іншими модами. |
-| **Бойові станції I–IV** | Дрони атакують лише агресивних монстрів, не стріляють крізь стіни й у мирних істот, збирають дроп і пікселі. |
-| **Рюкзаки I–IV** (шахтарські, бойові, комбо) | Дрони літають за гравцем; видобуток іде прямо в інвентар. Захисти: нескінченне дихання, опори 20/40/60/60 %, на IV — імунітети до дебафів і середовища. Модулі (аугменти): 1/2/3/4 за рівнем. |
-| **Логістичні станції I–IV** | Вантажні дрони возять усе з точок «Звідки» (навіть далеких — на тій самій планеті) у сховище станції. |
-| **Маркери «Звідки» / «Куди»** | Позначають скрині. Сортувальники кожної станції розкладають сховище по скринях «Куди»: спершу такий самий предмет, потім категорія, за бажанням — порожні скрині. |
-| **Будівельні рюкзаки I–IV** | 2/4/6/8 тарганів-будівельників. **Інструмент будівника**: ЛКМ — кут 1, ПКМ — кут 2 (контур видно, поки інструмент у руці). У пульті → «Будівництво»: фігура (суцільна стіна/підлога, рамка, кімната з проходом), **режим шарів** (обидва / лише передній / лише задній — наприклад, спершу стіни, фон пізніше), блоки для переднього й заднього плану. Блоки беруться з інвентаря; зайняті тайли не чіпаються; будують від опори, чекають, якщо блоків бракує. |
-| **Сон без руху** | Якщо гравець не рухається N хвилин (за замовчуванням 10, у пульті, 0 — вимкнено): шахтарські, бойові й комбо-дрони ховаються в рюкзак, а таргани-будівельники сідають на землю поруч і п’ють текілу. Рух або отримана шкода — усі одразу прокидаються. Поки є що будувати, таргани не сідають. |
-| **Термінал складу** | Постав біля станції (краще логістичної): показує спільний вміст сховища станції й скринь «Куди». Пошук (кирилиця теж), сортування за назвою/кількістю/категорією. ЛКМ — стак, ПКМ — 1 шт., з предметом у курсорі — покласти. «Зсипати схоже» кладе з інвентаря лише те, що в скринях уже є. Буфер термінала (Shift+клік з інвентаря) — усе з нього йде в скрині. |
-| **Крафт-термінал** | Той самий склад + вкладка «Крафт». Станції (верстак, піч, кузня, машини FU — з урахуванням рівня апгрейду) додаються в окреме вікно «Станції» (кнопка у вкладці «Крафт», кількість не обмежена), і термінал вважається всіма ними одночасно. Інгредієнти — з мережі станції, пікселі — з гравця. Результат — в інвентар; якщо там нема місця — у скрині. Показує лише рецепти, креслення яких ти знаєш. Вкладки категорій (зброя, броня, інструменти, ресурси, будівництво, меблі, їжа, інше) — і для складу, і для рецептів. **Багатоступеневий крафт**: чого нема готового, термінал скрафтить проміжно (переплавить руду, зробить деталі) — до 6 рівнів; план показується перед крафтом, підтвердження другим натисканням. Потрібен список рецептів (див. нижче). |
-| **Фільтр руди** | У вікні сховища шахтарської станції 4 фантомні слоти «Добувати лише»: поклади туди руду (предмет не забирається) — дрони добуватимуть тільки її. Порожньо — добувають усе. ПКМ/ЛКМ порожнім курсором — очистити слот. |
-| **Речі не губляться** | Розібрав станцію, дрона збили чи він втратив дім — його вантаж з'являється під ногами гравця (того, хто розібрав станцію, власника рюкзака або найближчого). Вимикається в `smartdrones.config` (`rescue.toPlayer`). |
-| **Пульт** | Налаштування з гри (зберігаються в персонажі): швидкість, радіус, буріння, дронів на рівень — окремо для рюкзаків і станцій; сховати дронів рюкзака; додаткові модулі рюкзака. |
+| **Mining stations I–IV** | Drones find ore around the station, drill it and store it. Works with modded ores. Optional filter: mine only the ores you pick. |
+| **Combat stations I–IV** | Attack hostile monsters only, hold fire when friendlies are in the way, collect loot and pixels. |
+| **Backpacks I–IV** (mining, combat, combo) | Drones follow you and put loot straight into your inventory. Breathing, 20/40/60/60 % resistances, debuff immunities at tier IV (including Arcana). 1/2/3/4 augment slots. |
+| **Cockroach Builder Backpacks I–IV** | Mark two corners with the Builder's Tool and pick a shape: solid, frame or room. Foreground and background can be built separately. |
+| **Logistics stations I–IV** | Cargo drones haul items from Source Markers, even far away on the same world. Sorters deliver to chests with Destination Markers. |
+| **Storage Terminal** | One searchable list of everything in the station network. |
+| **Crafting Terminal** | The same, plus crafting from the network with any number of crafting stations at once, including multi-step crafts. Needs the recipe list (below). |
+| **Drone Remote** | Speed, radius, drill time, drones per tier, hiding drones, modules, construction. |
 
-Усі числа балансу — в одному файлі [`UltimateDrones/smartdrones.config`](UltimateDrones/smartdrones.config) з коментарями.
+Drones without work hide in their station. Backpack drones hide when you stand still for a while; the cockroaches sit down and drink tequila.
 
-## Встановлення
+All balance values are in [`UltimateDrones/smartdrones.config`](UltimateDrones/smartdrones.config), with comments.
 
-Скопіюй папку `UltimateDrones` у `Starbound/mods/`. Креслення першого рівня з'являються одразу; наступні рівні відкриваються, коли підбираєш попередній.
+## Installation
 
-## Тести
+Copy the `UltimateDrones` folder to `Starbound/mods/`. Tier I blueprints are available right away; picking up an item unlocks the next tier. A separate Ukrainian build (`UltimateDrones-<version>-uk.zip`) is available; install only one of the two.
 
-Мод перевіряється імітаціями: справжні Lua-скрипти мода запускаються на імітованому API Starbound (тайли, контейнери, повідомлення між сутностями, завантаження ділянок світу).
+## Recipe list for the Crafting Terminal
 
-```bash
-pip install lupa
-python3 tests/run_tests.py      # усі сценарії, ~1 хв; код виходу 0 = усе гаразд
-```
-
-Імітація не замінює перевірку в грі (рендер, вікна, справжня поведінка рушія), але ловить логічні помилки: дублі цілей, втрату предметів, поломки сортування тощо.
-
-## Реліз
-
-```bash
-python3 tools/build.py          # -> dist/UltimateDrones-<версія>.zip
-```
-
-## Ліцензія
-
-[GNU GPL v3](LICENSE) — як і в інших моїх проєктах (SME).
-
-## Автор
-
-MrGabenDima (Nexus Mods)
-
-## Список рецептів для крафт-термінала
-
-Гра не дає моду повного списку рецептів, тому його один раз складає скрипт (потрібен лише Python 3, на Steam Deck він уже є):
+The game does not give mods a full recipe list, so a script builds it once. It needs only Python 3 (already on Steam Deck):
 
 ```
 cd ~/.local/share/Steam/steamapps/common/Starbound/mods/UltimateDrones
 python3 make_recipe_index.py
 ```
 
-Скрипт читає `assets/packed.pak`, папку `mods` і моди з Workshop, застосовує `.recipe.patch` і створює окремий мод `mods/UltimateDrones_Recipes`. Після встановлення чи видалення модів запусти його ще раз і перезапусти гру. Якщо гра стоїть не в стандартному місці: `--starbound ПАПКА_ГРИ`, `--workshop ПАПКА_WORKSHOP`.
+It reads the game assets, the `mods` folder and Workshop mods, and creates a small mod, `mods/UltimateDrones_Recipes`. Run it again after installing or removing mods, then restart the game. If the game is elsewhere, use `--starbound GAME_FOLDER` and `--workshop WORKSHOP_FOLDER`. Everything else in the mod works without this step.
 
+## Tests and release
+
+```bash
+pip install lupa pillow
+python3 tests/run_tests.py      # runs the mod's real Lua scripts against a simulated Starbound API
+python3 tools/build.py          # -> dist/ (English and Ukrainian zips)
+```
+
+## License
+
+[GNU GPL v3](LICENSE). Author: MrGabenDima (Nexus Mods).

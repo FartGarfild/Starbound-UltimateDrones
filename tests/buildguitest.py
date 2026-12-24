@@ -70,9 +70,9 @@ over2 = [(a, b) for a in rr for b in rr if a < b and not (rr[a][2] <= rr[b][0] o
 check(f'у пульті нижні кнопки не перекриваються {over2}', not over2 and all(r[2] <= 220 for r in rr.values()))
 
 G.init()
-check('без кутів: «нема» в обох кутах', text('corners').count('нема') == 2)
+check('без кутів: «нема» в обох кутах', text('corners').count('none') == 2)
 click('start')
-check('«Будувати» без кутів — підказка поставити кути', 'кути' in text('status') and not (job() and job().active))
+check('«Будувати» без кутів — підказка поставити кути', 'corners' in text('status') and not (job() and job().active))
 
 # інструмент будівника: ЛКМ/ПКМ
 T = lua53.LuaRuntime(unpack_returned_tuples=True)
@@ -117,11 +117,11 @@ click('shape'); s2 = G.self.job.shape
 click('shape'); s3 = G.self.job.shape
 check(f'фігура по колу: {s1} -> {s2} -> {s3}', (s1, s2, s3) == ('fill', 'frame', 'room'))
 click('layers'); l1 = G.self.job.layers; click('layers'); l2 = G.self.job.layers; click('layers'); l3 = G.self.job.layers
-check(f'шари по колу: {l1} -> {l2} -> {l3}; підпис «{text("layers")}»', (l1, l2, l3) == ('fg', 'bg', 'both') and text('layers') == 'Обидва шари')
+check(f'шари по колу: {l1} -> {l2} -> {l3}; підпис «{text("layers")}»', (l1, l2, l3) == ('fg', 'bg', 'both') and text('layers') == 'Both layers')
 
 G.SWAP = L.table_from({'name': 'ironbar', 'count': 5})
 click('slot_fg')
-check('не-блок у слот не ставиться', G.self.job.fgItem is None and 'не вміють' in text('status2'))
+check('не-блок у слот не ставиться', G.self.job.fgItem is None and 'can\'t place' in text('status2'))
 G.SWAP = L.table_from({'name': 'cobblestonematerial', 'count': 37})
 click('slot_fg')
 check('блок у слот: зберігається лише назва, предмет не забирається', G.self.job.fgItem == 'cobblestonematerial' and G.SWAP.count == 37)
@@ -130,22 +130,22 @@ click('slot_bg')
 check('виняток із smartdrones_materials.config теж блок', G.self.job.bgItem == 'elderbrickmaterial')
 G.INV = L.table_from({'cobblestonematerial': 10, 'elderbrickmaterial': 500})
 G.update(0.6)
-check(f'потреба блоків рахується: {text("need")}', 'Треба' in text('need') and '33' in text('need') and '96' in text('need') and '^red;10' in text('need'))
+check(f'потреба блоків рахується: {text("need")}', 'Need' in text('need') and '33' in text('need') and '96' in text('need') and '^red;10' in text('need'))
 
 click('start')
 j = job()
 check('«Будувати» вмикає завдання', j.active == True and j.id == 1)
 G.REPLY = 'fail'; G.self.statusTimer = 0; G.update(0.1); G.update(0.1)
-check(f'без рюкзака-будівельника: «{text("status")}»', 'Одягни' in text('status'))
+check(f'без рюкзака-будівельника: «{text("status")}»', 'Wear' in text('status'))
 G.REPLY = L.table_from({'active': True, 'total': 129, 'placed': 50, 'skipped': 1, 'failed': 2, 'notblock': 0, 'far': 3, 'todo': 76, 'done': False,
                         'missing': L.table_from(['cobblestonematerial'])})
 G.self.statusTimer = 0; G.update(0.1); G.update(0.1)
-check(f'статус: «{text("status")}» / «{text("status2")}»', 'Поставлено 50/129' in text('status') and 'Бруківка' in text('status2')
-      and 'Далеко: 3' in text('status2') and 'Не ставиться: 2' in text('status2') and max(len(re.sub(r'\^[^;]*;','',text(n))) for n in ('status','status2')) <= 55)
+check(f'статус: «{text("status")}» / «{text("status2")}»', 'Placed 50/129' in text('status') and 'Бруківка' in text('status2')
+      and 'Too far: 3' in text('status2') and 'Can\'t place: 2' in text('status2') and max(len(re.sub(r'\^[^;]*;','',text(n))) for n in ('status','status2')) <= 55)
 click('layers'); 
 check('зміна режиму під час будівництва — нове планування (id+1)', job().id == 2 and job().active == True)
 click('stop')
-check('«Стоп» вимикає', job().active == False and 'Не будується' in text('status'))
+check('«Стоп» вимикає', job().active == False and 'Not building' in text('status'))
 click('door')
 check('прохід вмикається/вимикається лише для кімнати', G.self.job.door == False)
 click('clear')

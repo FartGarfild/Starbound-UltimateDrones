@@ -1,0 +1,65 @@
+=== MOD NAME ===
+Ultimate Drones
+
+=== SHORT SUMMARY ===
+Autonomous drones that mine, fight, haul, sort and build for you. Drone stations and backpacks, a storage network with a searchable terminal, multi-step crafting from chests, and cockroaches in sombreros. Built for Frackin Universe.
+
+=== FULL DESCRIPTION (BBCode) ===
+[size=5][b]Ultimate Drones[/b][/size]
+
+Put down a station or wear a backpack, and the drones do the work. They find and mine ore, fight monsters, carry items across the planet, sort your chests and build walls and rooms from your own blocks.
+
+The builders are cockroaches. When you stand still for a while, they put on sombreros, sit down next to you and drink tequila.
+
+[size=4][b]Backpacks (tiers I-IV)[/b][/size]
+[list]
+[*][b]Mining[/b] - drones fly with you, drill ore and put it straight into your inventory.
+[*][b]Combat[/b] - they attack hostile monsters only and collect loot and pixels.
+[*][b]Combo[/b] - half miners, half fighters.
+[*][b]Cockroach Builder[/b] - mark two corners with the Builder's Tool, choose a solid fill, a frame or a room with a doorway. Foreground and background can be built separately.
+[*]Every backpack gives breathing and resistances (20/40/60/60% by tier). Tier IV adds immunity to many debuffs, including those from Arcana.
+[*]1/2/3/4 augment slots by tier.
+[/list]
+
+[size=4][b]Stations (tiers I-IV)[/b][/size]
+[list]
+[*][b]Mining[/b] - works through all ore within its radius. You can choose to mine only certain ores.
+[*][b]Combat[/b] - guards the area around it.
+[*][b]Logistics[/b] - cargo drones empty chests with a Source Marker, even far away on the same world.
+[*]Sorter drones at every station deliver items to chests with a Destination Marker: first to a chest with the same item, then by category.
+[*]Drones without work hide inside the station.
+[/list]
+
+[size=4][b]Terminals[/b][/size]
+[list]
+[*][b]Storage Terminal[/b] - everything in the station network in one list, with search, sorting and categories. Can stand on the floor or hang on a wall.
+[*][b]Crafting Terminal[/b] - put in any number of crafting stations and craft from the network. If a part is missing, it makes the part first, up to 6 steps deep.
+[/list]
+
+[size=4][b]Settings[/b][/size]
+The Drone Remote changes speed, radius, drill time and the number of drones in game. All other balance values are in one commented file, smartdrones.config.
+
+[size=4][b]Installation[/b][/size]
+[list=1]
+[*]Unpack the archive so that you get Starbound/mods/UltimateDrones.
+[*]Tier I blueprints are available right away and are crafted by hand. Picking up an item unlocks the next tier.
+[/list]
+
+[b]For the Crafting Terminal only:[/b] the game does not give mods a full recipe list, so you need to generate it once. Install Python 3, open the mod folder and run
+[code]python3 make_recipe_index.py[/code]
+(on Windows: [b]py make_recipe_index.py[/b]). It reads your game and mods and creates a small mod called UltimateDrones_Recipes. Run it again when you add or remove mods, then restart the game. Everything else works without this step.
+
+[size=4][b]Compatibility[/b][/size]
+[list]
+[*]Made for and played with [b]Frackin Universe[/b] on Starbound 1.4.4 (Linux / Steam Deck).
+[*]FU and Arcana are optional: the mod has no required dependencies and its recipes use vanilla materials. It has not been tested without FU.
+[*]Modded ores are detected automatically.
+[*]Multiplayer has not been tested.
+[*]Many drones at once can cost performance. Lower the number in the remote if the game slows down.
+[/list]
+
+[size=4][b]Languages[/b][/size]
+English. A Ukrainian version is available as an optional file - install one or the other, not both.
+
+[size=4][b]Credits[/b][/size]
+Mod by MrGabenDima. Code and most of the sprites were made with the help of AI tools; the terminal sprites are hand-drawn. Source code (GPL v3): [url=https://github.com/FartGarfild/Starbound-UltimateDrones]GitHub[/url]

@@ -100,10 +100,18 @@ function SmartDroneTransport:peek(s)
   if not ok or not markers or #markers == 0 then return true end   -- маркер зник: дрон це підтвердить
   local mp = world.entityPosition(markers[1])
   local found = false
+  local avoid = self.destPositions and self.destPositions() or {}
   SmartDroneObj.allNear(mp, self.cfg.markerRadius or 2.5, function(id)
     if found or id == markers[1] or id == self.hubId then return false end
     local name = world.entityName(id)
     if name == "smartlogisticsmarker" or name == "smartlogisticssource" then return false end
+    -- ті самі винятки, що й у дрона (findSource): інші хаби і скрині, позначені ще й 'Куди';
+    -- інакше хаб щоразу випускав би дронів до скрині, яку вони не чіпають
+    if type(name) == "string" and name:find("^smartlogisticshub") then return false end
+    local cp = world.entityPosition(id)
+    for _, d in ipairs(avoid) do
+      if cp and dist2(cp, d) < 0.25 then return false end
+    end
     if hasItems(id) then found = true end
     return false
   end)

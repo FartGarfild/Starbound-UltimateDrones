@@ -14,14 +14,14 @@ local function loadSettings()
 end
 
 local function fmt(field, v)
-  if v == nil then return "^gray;файл" end
-  if field == "drillTime" then return string.format("%.1f с", v) end
-  if field == "idleMinutes" then return v <= 0 and "^gray;вимк" or string.format("%d хв", math.floor(v + 0.5)) end
+  if v == nil then return "^gray;file" end
+  if field == "drillTime" then return string.format("%.1f s", v) end
+  if field == "idleMinutes" then return v <= 0 and "^gray;off" or string.format("%d min", math.floor(v + 0.5)) end
   return tostring(math.floor(v + 0.5))
 end
 
 local function refresh()
-  widget.setText("hidePack", self.s.pack.hidden and "^orange;Дрони: сховані" or "Дрони: показані")
+  widget.setText("hidePack", self.s.pack.hidden and "^orange;Drones: hidden" or "Drones: shown")
   for _, sec in ipairs({ "pack", "dock" }) do
     for _, f in ipairs(FIELDS[sec]) do
       widget.setText("val_" .. sec .. "_" .. f, fmt(f, self.s[sec][f]))
@@ -49,7 +49,7 @@ end
 local function save()
   player.setProperty(PROP, self.s)
   local n = pushToDocks()
-  widget.setText("status", n > 0 and string.format("^green;Збережено. Станцій поруч оновлено: %d", n) or "^green;Збережено")
+  widget.setText("status", n > 0 and string.format("^green;Saved. Nearby stations updated: %d", n) or "^green;Saved")
 end
 
 function init()

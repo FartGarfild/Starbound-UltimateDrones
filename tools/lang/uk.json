@@ -1,0 +1,466 @@
+{
+ "_metadata": {
+  "Autonomous drones for Starbound (built for Frackin Universe): mining, combat and logistics stations, drone backpacks, builder cockroaches, storage and crafting terminals.": "Автономні дрони для Starbound (розраховано на Frackin Universe): шахтарські, бойові й логістичні станції, рюкзаки з дронами, маркери складу «Звідки»/«Куди», пульт налаштувань, модулі рюкзаків."
+ },
+ "make_recipe_index.py": {
+  "not SBAsset6: ": "не SBAsset6: ",
+  "broken index: ": "пошкоджений індекс: ",
+  "unknown JSON type %d in %s": "невідомий тип JSON %d у %s",
+  "Game assets not found. Use --starbound GAME_FOLDER": "Не знайшов ресурсів гри. Вкажи --starbound ПАПКА_ГРИ",
+  "  skipping": "  пропускаю",
+  "Sources: %d": "Джерел: %d",
+  "  %-40s recipes: %d": "  %-40s рецептів: %d",
+  "Done: %d recipes -> %s%s": "Готово: %d рецептів -> %s%s",
+  "  (unreadable files: %d)": "  (не прочитано файлів: %d)",
+  "Recipe list for the Ultimate Drones Crafting Terminal": "Список рецептів для крафт-термінала Ultimate Drones",
+  "Game not found. Use --starbound GAME_FOLDER (the one with assets/ and mods/)": "Не знайшов гру. Вкажи --starbound ПАПКА_ГРИ (там, де assets/ і mods/)",
+  "Game:": "Гра:",
+  "(none)": "(нема)",
+  "Restart the game so the terminal can see the list.": "Перезапусти гру, щоб термінал побачив список."
+ },
+ "smartdrones.config": {
+  "Ultimate Drones - all balance settings in one file.": "Ultimate Drones - усі параметри балансу в одному файлі.",
+  "Starbound reads it at startup: restart the game after editing.": "Starbound читає його під час запуску: після правки перезапусти гру.",
+  "Other mods can change these values with a regular smartdrones.config.patch.": "Інші моди можуть міняти ці значення звичайним smartdrones.config.patch.",
+  "Tier keys:": "Ключі рівня:",
+  "type / count     - drone type and how many a station or backpack keeps": "type / count     - тип дрона і скільки їх тримає док або рюкзак",
+  "kinds            - (combo) several drone types, each with its own type/count/drone": "kinds            - (комбо) кілька типів дронів, у кожного свої type/count/drone",
+  "respawnTime      - s, delay before a lost drone is replaced": "respawnTime      - с, пауза перед заміною втраченого дрона",
+  "tilesPerUpdate   - tiles scanned per update (6 updates/s)": "tilesPerUpdate   - скільки тайлів док/рюкзак сканує за одне оновлення (6 разів/с)",
+  "protection       - (backpacks) set number from the \"protections\" section": "protection       - (рюкзаки) номер набору захистів з розділу \"protections\"",
+  "\"drone\" keys (mining):": "Ключі \"drone\" (шахтарський):",
+  "workRadius  work radius, tiles         flySpeed / flyForce  speed / acceleration": "workRadius  радіус роботи, тайлів      flySpeed / flyForce  швидкість / розгін",
+  "drillTime   s of drilling first        miningPower / mineInterval  hit power and rate": "drillTime   с буріння перед ламанням   miningPower / mineInterval  сила й частота ударів",
+  "harvestLevel harvest level             cargoCapacity  cargo capacity": "harvestLevel рівень видобутку          cargoCapacity  місткість вантажу",
+  "pauseNearEnemies pause near enemies   keepLoaded  (station) keep the area loaded": "pauseNearEnemies пауза біля ворогів    keepLoaded  (док) тримати ділянку завантаженою",
+  "modWhitelist / modBlacklist / itemBlacklist  - manual exceptions for ore detection": "modWhitelist / modBlacklist / itemBlacklist  - ручні винятки для визначення руди",
+  "\"drone\" keys (combat):": "Ключі \"drone\" (бойовий):",
+  "damage  damage per shot (multiplied by planet threat level if scaleWithThreat)": "damage  шкода за постріл (множиться на рівень загрози планети, якщо scaleWithThreat)",
+  "fireInterval  s between shots      fireRange  shooting range": "fireInterval  с між пострілами      fireRange  дальність стрільби",
+  "collectLoot  collect drops and pixels  safetyMargin  distance to friendlies in line of fire": "collectLoot  збирати дроп і пікселі  safetyMargin  відступ від мирних на лінії вогню",
+  "---- Mining stations ----": "---- Шахтарські доки ----",
+  "tier I": "рівень I",
+  "tier II": "рівень II",
+  "tier III": "рівень III",
+  "tier IV": "рівень IV",
+  "---- Combat stations ----": "---- Бойові доки ----",
+  "---- Mining backpacks ----": "---- Шахтарські рюкзаки ----",
+  "---- Combat backpacks ----": "---- Бойові рюкзаки ----",
+  "---- Combo backpacks (mining + combat) ----": "---- Комбіновані рюкзаки (шахтарі + бойові) ----",
+  "---- Logistics stations (hubs): cargo drones haul everything from 'Source' points to the hub storage ----": "---- Логістичні станції (хаби): вантажні дрони возять усе з точок 'Звідки' у сховище хаба ----",
+  "count - cargo drones; drone.workRadius - how far from the hub 'Source' points can be;": "count - вантажних дронів; drone.workRadius - як далеко від хаба можуть бути точки 'Звідки';",
+  "drone.cargoStacks - how many stacks a drone takes per trip.": "drone.cargoStacks - скільки стаків дрон забирає за один рейс.",
+  "---- Builder backpacks: cockroaches build a shape between two corners (Builder's Tool + 'Construction' in the remote) ----": "---- Будівельні рюкзаки: дрони будують фігуру між двома кутами (інструмент кутів + вікно 'Будівництво' в пульті) ----",
+  "drone.workRadius - how far from the player they build; blockBatch - max blocks of one kind carried at once (each takes its share of what is left, but no more).": "drone.workRadius - як далеко від гравця дрони беруть тайли; blockBatch - найбільше блоків одного виду, які дрон бере за раз (бере свою частку того, що лишилось, але не більше).",
+  "---- Cargo of disappearing drones ----": "---- Речі зникаючих дронів ----",
+  "When a station is dismantled or a drone dies or loses its home, its cargo is moved to the player:": "Станцію розібрали, дрон загинув або втратив дім - його вантаж переноситься під ноги гравцеві:",
+  "whoever dismantled the station, the backpack owner, or the nearest one within searchRadius tiles.": "тому, хто розібрав станцію, власнику рюкзака або найближчому в межах searchRadius тайлів.",
+  "toPlayer: false - items drop where the drone was.": "toPlayer: false - по-старому, речі падають там, де був дрон.",
+  "---- Storage Terminal: shows the station network (station storage + 'Destination' chests) ----": "---- Термінал складу: показує вміст мережі станції (сховище станції + скрині 'Куди') ----",
+  "linkRadius - how far from the terminal to look for a station (logistics first, then any).": "linkRadius - у якому радіусі від термінала шукати станцію (спершу логістичну, потім будь-яку).",
+  "keepLoaded - keep the station and its chests loaded while the window is open.": "keepLoaded - тримати завантаженими станцію й її скрині, поки відкрите вікно.",
+  "---- Backpack drones sleep when the player does not move for a while ----": "---- Сон дронів рюкзаків, коли гравець довго не рухається ----",
+  "minutes: minutes without moving (0 = off; can be changed in the remote).": "minutes: скільки хвилин без руху (0 = вимкнено; змінюється в пульті).",
+  "Mining, combat and combo drones hide in the backpack; builders sit down next to you.": "Шахтарські, бойові й комбо-дрони ховаються в рюкзак; будівельні сідають поруч і 'сплять'.",
+  "Moving further than moveTolerance tiles or taking damage wakes them up at once.": "Будь-який рух далі ніж moveTolerance тайлів або отримана шкода - дрони одразу прокидаються.",
+  "---- Drone sprite size in game (1.0 = as drawn, 24x24 pixels = 3 tiles) ----": "---- Розмір спрайтів дронів у грі (1.0 = як намальовано, 24x24 пікселі = 3 тайли) ----",
+  "Any number 0.1..4. Multiples 0.5 / 1 / 2 give the cleanest pixels; fractions (0.75) may break thin lines.": "Будь-яке число 0.1..4. Кратні 0.5 / 1 / 2 дають найчистіші пікселі; дробові (0.75) можуть \"рвати\" тонкі лінії.",
+  "Changes only the picture, not physics or collision. \"default\" - for types not listed here.": "Фізику й колізію не змінює - лише малюнок. \"default\" - для типів, яких нема в списку.",
+  "---- Stations: drones without work hide in the station and come out when there is work ----": "---- Станції: дрони без роботи ховаються в док і вилітають, коли робота з'являється ----",
+  "Mining - there is unclaimed ore; combat - an enemy in range; logistics - something to sort into chests;": "Шахтарі - є незайнята руда; бойові - ворог у радіусі; логістичні - є що розкласти по скринях;",
+  "cargo - there are items at a 'Source'. Does not affect backpacks.": "вантажні - у джерелі 'Звідки' щось лежить. Рюкзаків не стосується.",
+  "s without work before a drone hides": "с без діла біля станції, після яких дрон ховається",
+  "s, how often the station checks for work": "с, як часто станція перевіряє, чи є робота",
+  "false: builders do not sleep while there is something to build": "false: поки є що будувати, будівельники не сплять",
+  "tequila cockroaches: distance of the closest seat from the player, tiles": "таргани з текілою: найближче місце від гравця, тайлів",
+  "distance between cockroaches, tiles (the sprite is 3 tiles wide)": "відстань між тарганами, тайлів (спрайт 3 тайли завширшки - не перекриваються)",
+  "---- Station logistics drones: sort station storage into marked chests ----": "---- Логістичні дрони станцій: розкладають сховище станції по позначених скринях ----",
+  "A chest is \"marked\" if a Destination Marker stands next to it (within markerRadius).": "Скриня \"позначена\", якщо поряд з нею стоїть логістичний маркер (у межах markerRadius).",
+  "Rule: first a chest that already holds the same item, then one where the same category prevails.": "Правило: спершу скриня, де вже є такий самий предмет; потім - де переважає та сама категорія.",
+  "Whatever fits nowhere stays in the station (checked again after retryNoDest s).": "Що нікуди не підходить - лишається в станції (перевіряється знову через retryNoDest с).",
+  "logistics drones per station": "логістичних дронів на кожну станцію (шахтарську й бойову)",
+  "how far from the station to look for markers": "у якому радіусі від станції шукати маркери",
+  "how far from the marker a chest can be": "як далеко від маркера може стояти скриня",
+  "s between chest list updates": "с між оновленнями списку скринь",
+  "s before retrying an item that has no chest": "с, через скільки знову пробувати предмет без скрині",
+  "Keep loaded: the stations themselves (mining, combat, hubs) and the hub's 'Source' points.": "Тримати завантаженими: самі станції (шахтарські, бойові, хаби) і точки 'Звідки' хаба.",
+  "Works while you are on this planet. Turn off if the game lags.": "Працює, поки ти на цій планеті. Вимкни, якщо гра гальмує.",
+  "s: how long to skip a 'Source' point that was empty": "с: точку 'Звідки', де було порожньо, не відвідувати стільки часу",
+  "---- Backpack modules (augments) ----": "---- Модулі (аугменти) рюкзаків ----",
+  "The first module is the regular slot, as in an EPP (drag an augment onto the backpack).": "Перший модуль - звичайний слот, як у EPP (перетягни аугмент на рюкзак).",
+  "extraSlots - how many EXTRA modules each backpack tier gives ('Modules' in the remote).": "extraSlots - скільки ДОДАТКОВИХ модулів дає рівень рюкзака (вікно 'Модулі' в пульті).",
+  "---- Remote: limits and steps of the settings the player changes in game ----": "---- Пульт: межі й кроки параметрів, які гравець міняє з гри ----",
+  "Values are saved in the character. Until a setting is touched, the tiers above apply.": "Значення зберігаються в персонажі. Поки параметр не чіпали - діють рівні вище.",
+  "flySpeed / workRadius / drillTime - one value for all tiers;": "flySpeed / workRadius / drillTime - одне значення для всіх рівнів;",
+  "perLevel - drones per tier: count = perLevel x tier (split in half for combo).": "perLevel - дронів на рівень: кількість = perLevel x рівень (у комбо ділиться навпіл).",
+  "minutes without moving before backpack drones sleep (0 = off); 'file' = idle.minutes": "хвилин без руху до сну дронів рюкзака (0 = вимкнено); 'файл' = idle.minutes нижче",
+  "---- Backpack protections by tier (stat + amount; 0.2 = 20%) ----": "---- Захисти рюкзаків за рівнем (stat + amount; 0.2 = 20%) ----",
+  "Stat names were checked against the FU source. The game ignores unknown stats.": "Назви статів звірені з кодом FU. Невідомий стат гра просто ігнорує.",
+  "immunities to Arcana debuffs (bleeding, acid, cataclysm, death, mana drain,": "імунітети до негативних статусів мода Arcana (кровотеча, кислота, катаклізм, смерть, висмоктування мани,",
+  "radiance, ruin, soulburn, fear, gloom, hex); without Arcana these stats do nothing": "сяйво, руйнація, спалення душі, страх, морок, прокляття); без Arcana ці стати просто нічого не роблять"
+ },
+ "smartdrones_materials.config": {
+  "Ultimate Drones: block item -> material name, for cases that cannot be matched automatically.": "Ultimate Drones: предмет-блок -> назва матеріалу, коли їх не вдається зіставити автоматично.",
+  "Builders first try the item name (also without \"material\"/\"mat\"/\"block\")": "Дрони-будівельники спершу пробують назву предмета (і без \"material\"/\"mat\"/\"block\"),",
+  "and compare materialId. Only exceptions go here (currently: Frackin Universe blocks).": "і звіряють materialId. Сюди - лише винятки (зараз: блоки Frackin Universe).",
+  "Add your own with a patch or right here: \"itemname\": \"materialname\"": "Свої винятки можна додати патчем або дописати сюди: \"назвапредмета\": \"назваматеріалу\""
+ },
+ "monsters/smartcargo/smartcargodrone.monstertype": {
+  "Cargo Drone": "Вантажний дрон",
+  "Hauls items from 'Source' points to the logistics station.": "Возить речі з точок 'Звідки' на логістичну станцію."
+ },
+ "monsters/smartcombat/smartcombatdrone.monstertype": {
+  "Combat Drone": "Бойовий дрон",
+  "A drone that attacks hostile monsters.": "Дрон, що атакує агресивних монстрів."
+ },
+ "monsters/smartdrone/smartminingdrone.monstertype": {
+  "Mining Drone": "Шахтарський дрон",
+  "A smart drone that finds and mines ore by itself.": "Розумний дрон, що сам шукає й видобуває руду."
+ },
+ "monsters/smartlogistics/smartlogisticsdrone.monstertype": {
+  "Logistics Drone": "Логістичний дрон",
+  "A drone that sorts station storage into chests.": "Дрон, що розкладає сховище станції по скринях."
+ },
+ "monsters/smartbuilder/smartbuilderdrone.monstertype": {
+  "Builder Cockroach": "Тарган-будівельник",
+  "Builds with your blocks. When you idle, it sits down and drinks tequila.": "Будує з твоїх блоків. Коли ти довго стоїш - сідає поруч і п'є текілу."
+ },
+ "interface/smartdrones/craft_ui.lua": {
+  "Craftable": "Доступні",
+  "Name": "Назва",
+  "Craft": "Крафт",
+  "Storage": "Склад",
+  "Stations: %d": "Станції: %d",
+  " and %d more": " і ще %d",
+  "^gray;Pick a recipe from the list": "^gray;Вибери рецепт у списку",
+  "%s x%d  ^gray;(ready: %d)": "%s x%d  ^gray;(одразу: %d)",
+  "^orange;First: ": "^orange;Спершу: ",
+  "px": "пікс.",
+  "^red;Missing: ": "^red;Бракує: ",
+  "^orange;No recipe list: run make_recipe_index.py (see README)": "^orange;Нема списку рецептів: запусти make_recipe_index.py (див. README)",
+  "^orange;Not a station in slot: ": "^orange;Не станція в слоті: ",
+  "^gray;Pick a recipe first": "^gray;Спершу вибери рецепт",
+  "^red;Not enough resources": "^red;Не вистачає ресурсів навіть із проміжним крафтом",
+  "^orange;x%d via: %s. Press again": "^orange;x%d через: %s. Натисни ще раз",
+  "^gray;Crafting...": "^gray;Крафчу...",
+  "^orange;Stopped at step %d: items left the chests. Results are in chests": "^orange;Зупинено на кроці %d: щось зникло зі скринь. Зроблене - у скринях",
+  "^red;Failed: ingredients left the chests": "^red;Не вийшло: інгредієнти зникли зі скринь",
+  "^green;Done: %d pcs.^reset; Inventory full - %d pcs. to chests": "^green;Готово: %d шт.^reset; Інвентар повний - %d шт. у скрині",
+  "^green;Done: %d pcs. %s": "^green;Готово: %d шт. %s"
+ },
+ "interface/smartdrones/craftterminal.config": {
+  "Search...": "Пошук...",
+  "Craft": "Крафт",
+  "^gray;LMB - stack, RMB - one. Holding an item - put it in.": "^gray;ЛКМ - стак, ПКМ - 1 шт. З предметом у курсорі - покласти.",
+  "^gray;Buffer (Shift+click from inventory) - goes to chests:": "^gray;Буфер (Shift+клік з інвентаря) - усе піде в скрині:",
+  "Stack similar": "Зсипати схоже",
+  "^gray;each station adds its recipes": "^gray;кожна станція додає свої рецепти",
+  "Stack": "Стак",
+  "Stations: ...": "Станції: ..."
+ },
+ "interface/smartdrones/hub16.config": {
+  "Take all": "Забрати все",
+  "Empty: ...": "Порожні: ..."
+ },
+ "interface/smartdrones/hub48.config": {
+  "Take all": "Забрати все",
+  "Empty: ...": "Порожні: ..."
+ },
+ "interface/smartdrones/hub_ui.lua": {
+  "^green;Empty: yes": "^green;Порожні: так",
+  "Empty: no": "Порожні: ні",
+  "Empty: ...": "Порожні: ...",
+  "^gray;Drones mine only what is selected": "^gray;Дрони добувають лише вибране",
+  "^gray;Filter is empty: everything is mined": "^gray;Фільтр порожній: добувають усе",
+  "^gray;Unsorted items go to empty 'Destination' chests": "^gray;Предмети без своєї скрині підуть у порожні скрині 'Куди'",
+  "^gray;Items without a matching chest stay here": "^gray;Предмети без своєї скрині лишаються тут"
+ },
+ "interface/smartdrones/miner16.config": {
+  "Take all": "Забрати все",
+  "Empty: ...": "Порожні: ...",
+  "^gray;Mine only:": "^gray;Добувати лише:"
+ },
+ "interface/smartdrones/miner48.config": {
+  "Take all": "Забрати все",
+  "Empty: ...": "Порожні: ...",
+  "^gray;Mine only:": "^gray;Добувати лише:"
+ },
+ "interface/smartdrones/stations.config": {
+  "^#ffb43c;Crafting Terminal stations": "^#ffb43c;Станції крафт-термінала",
+  "^gray;Click with a station to add it. Empty cursor - take it back.": "^gray;Клацни станцією з курсора - додати. Порожнім курсором - забрати."
+ },
+ "interface/smartdrones/stations_ui.lua": {
+  "Stations: %d  ^gray;(recipe groups: %d)": "Станцій: %d  ^gray;(груп рецептів: %d)",
+  "^green;Added: ": "^green;Додано: ",
+  "^red;Could not add it": "^red;Не вдалося додати",
+  "^orange;The list has changed, try again": "^orange;Список змінився, спробуй ще раз",
+  "^red;Not a crafting station": "^red;Це не станція крафту"
+ },
+ "interface/smartdrones/terminal.config": {
+  "Search...": "Пошук...",
+  "Sort by:": "Сортування:",
+  "^gray;LMB - stack, RMB - one. Holding an item - put it in.": "^gray;ЛКМ - стак, ПКМ - 1 шт. З предметом у курсорі - покласти.",
+  "^gray;Buffer (Shift+click from inventory) - goes to chests:": "^gray;Буфер (Shift+клік з інвентаря) - усе піде в скрині:",
+  "Stack similar": "Зсипати схоже"
+ },
+ "interface/smartdrones/terminal_ui.lua": {
+  "Name": "Назва",
+  "Count": "Кількість",
+  "Category": "Категорія",
+  "All": "Усі",
+  "Weap": "Зброя",
+  "Armor": "Броня",
+  "Tools": "Інстр",
+  "Mats": "Ресур",
+  "Build": "Будів",
+  "Furn": "Меблі",
+  "Food": "Їжа",
+  "Misc": "Інше",
+  "^gray;Looking for a station...": "^gray;Шукаю станцію...",
+  "^gray;chests: %d": "^gray;скринь: %d",
+  "^orange;No station nearby. Place it near a logistics station": "^orange;Поруч нема станції. Постав термінал біля логістичної станції",
+  "^orange;Not everything fit: ": "^orange;Не все вмістилось: ",
+  " pcs. returned": " шт. повернуто",
+  "^orange;Chests are full: ": "^orange;Скрині заповнені: ",
+  " pcs. kept": " шт. лишилось у тебе",
+  "^green;Stored %d pcs. (%d kinds)": "^green;Зсипано %d шт. (%d видів)",
+  "^gray;You have nothing that is already in the chests": "^gray;У тебе нема того, що вже лежить у скринях"
+ },
+ "interface/scripted/smartdrones/build.config": {
+  "^#ffb43c;Drone construction": "^#ffb43c;Будівництво дронами",
+  "^gray;Builder's Tool: LMB - corner 1, RMB - corner 2": "^gray;Інструмент будівника: ЛКМ - кут 1, ПКМ - кут 2",
+  "Shape": "Фігура",
+  "Layers": "Шари",
+  "Doorway in room wall": "Прохід у стіні кімнати",
+  "Foreground (walls)": "Передній план (стіни)",
+  "Background": "Задній план (фон)",
+  "^gray;The slot only copies the block, nothing is taken. RMB - clear.": "^gray;Блок у слот - лише зразок, нічого не забирає. ПКМ - очистити.",
+  "Build": "Будувати",
+  "Stop": "Стоп",
+  "Reset corners": "Скинути кути",
+  "^gray;'Too far' - come closer; 'Can't place' - no support or in the way.": "^gray;'Далеко' - підійди ближче; 'Не ставиться' - нема опори чи заважаєш."
+ },
+ "interface/scripted/smartdrones/build_gui.lua": {
+  "Solid (wall / floor)": "Суцільна (стіна / підлога)",
+  "Outline frame": "Рамка по контуру",
+  "Room": "Кімната",
+  "^gray;Fills the whole rectangle. Height 1 - floor, width 1 - wall.": "^gray;Заповнює весь прямокутник. Висота 1 - підлога, ширина 1 - стіна.",
+  "^gray;Only the outline of the rectangle.": "^gray;Лише контур прямокутника.",
+  "^gray;Walls, floor and ceiling + full background inside.": "^gray;Стіни, підлога й стеля спереду + суцільний фон усередині.",
+  "Both layers": "Обидва шари",
+  "Foreground only": "Лише передній",
+  "Background only": "Лише задній",
+  "Corner 1: %d, %d   Corner 2: %d, %d   ^#ffd24a;%d x %d": "Кут 1: %d, %d   Кут 2: %d, %d   ^#ffd24a;%d x %d",
+  "Corner 1: %s   Corner 2: %s": "Кут 1: %s   Кут 2: %s",
+  "^red;none^reset;": "^red;нема^reset;",
+  "Yes (3 tiles, left)": "Так (3 тайли зліва)",
+  "No": "Ні",
+  "^gray;(same as front)": "^gray;(як передній)",
+  "%s %d (have %s%d^reset;)": "%s %d (є %s%d^reset;)",
+  "Need (max): ": "Треба (макс.): ",
+  "^gray;Pick a block for the layer": "^gray;Вибери блок для потрібного шару",
+  "^gray;Not building. Press 'Build'.": "^gray;Не будується. Натисни 'Будувати'.",
+  "^red;Wear a Cockroach Builder Backpack.": "^red;Одягни рюкзак дронів-будівельників.",
+  "^gray;Preparing the job...": "^gray;Рюкзак готує завдання...",
+  "%sPlaced %d/%d, occupied %d, left %d": "%sПоставлено %d/%d, було зайнято %d, лишилось %d",
+  "^green;Done! ^reset;": "^green;Готово! ^reset;",
+  "^red;Missing: ": "^red;Бракує: ",
+  "^orange;Too far: %d^reset;": "^orange;Далеко: %d^reset;",
+  "^red;Not a block: %d^reset;": "^red;Не блок: %d^reset;",
+  "^orange;Can't place: %d^reset;": "^orange;Не ставиться: %d^reset;",
+  "^red;Drones can't place: ": "^red;Дрони не вміють ставити: ",
+  "^red;Set two corners with the Builder's Tool first.": "^red;Спершу постав два кути інструментом будівника.",
+  "^red;Nothing to build: pick a block for the layer.": "^red;Нема що будувати: вибери блок для потрібного шару."
+ },
+ "interface/scripted/smartdrones/modules.config": {
+  "^#5ac8ff;Backpack modules": "^#5ac8ff;Модулі рюкзака",
+  "^gray;1 - the pack's own slot, 2-4 - extra": "^gray;1 - рідний слот рюкзака, 2-4 - додаткові",
+  "Module 2": "Модуль 2",
+  "Module 3": "Модуль 3",
+  "Module 4": "Модуль 4",
+  "Module 1": "Модуль 1"
+ },
+ "interface/scripted/smartdrones/modules_gui.lua": {
+  "Augment": "Аугмент",
+  "empty": "порожньо",
+  "Tier %d | module 1: %s": "Рівень %d | модуль 1: %s",
+  "^orange;Wear a drone backpack": "^orange;Вдягни рюкзак дронів",
+  "Module 1": "Модуль 1",
+  "^gray;Module 1": "^gray;Модуль 1",
+  "Module ": "Модуль ",
+  "^orange;take it": "^orange;забери",
+  "^gray;locked": "^gray;недоступно",
+  "^red;This slot is locked at this tier": "^red;Цей слот недоступний на цьому рівні",
+  "^red;This is not a backpack module": "^red;Це не модуль для рюкзака",
+  "^red;Take the module out first": "^red;Спершу забери модуль зі слота",
+  "^red;Module was not saved - reverted": "^red;Модуль не зберігся - повернув як було",
+  "^red;Can't tell which item the old module was": "^red;Не знаю, у який предмет повернути старий модуль",
+  "^gray;Changing module 1...": "^gray;Змінюю модуль 1...",
+  "^orange;Blocked by the game. Drag it onto the pack": "^orange;Гра не дала. Перетягни модуль на рюкзак в інвентарі",
+  "^orange;Blocked. Use the augment extractor (FU)": "^orange;Гра не дала. Зніми витягувачем аугментів (FU)",
+  "^green;Module 1 installed": "^green;Модуль 1 встановлено",
+  "^green;Module 1 removed to inventory": "^green;Модуль 1 знято - він в інвентарі"
+ },
+ "interface/scripted/smartdrones/remote.config": {
+  "^#5ac8ff;Drone Remote": "^#5ac8ff;Пульт дронів",
+  "^#ffd24a;Backpacks (all tiers)": "^#ffd24a;Рюкзаки (усі рівні)",
+  "Flight speed": "Швидкість польоту",
+  "Work radius": "Радіус роботи",
+  "Drill time": "Час буріння",
+  "Drones per tier": "Дронів на рівень",
+  "^#ffd24a;Stations (all tiers)": "^#ffd24a;Станції (усі рівні)",
+  "Drones: shown": "Дрони: показані",
+  "^gray;'file' - value from smartdrones.config": "^gray;'файл' - значення з smartdrones.config",
+  "^gray;Drones: value x tier (combo splits it)": "^gray;Дронів: значення x рівень (у комбо навпіл)",
+  "Modules": "Модулі",
+  "Reset all": "Скинути все",
+  "Construction": "Будівництво",
+  "Idle sleep": "Сон без руху"
+ },
+ "interface/scripted/smartdrones/remote_gui.lua": {
+  "^gray;file": "^gray;файл",
+  "%.1f s": "%.1f с",
+  "^gray;off": "^gray;вимк",
+  "%d min": "%d хв",
+  "^orange;Drones: hidden": "^orange;Дрони: сховані",
+  "Drones: shown": "Дрони: показані",
+  "^green;Saved. Nearby stations updated: %d": "^green;Збережено. Станцій поруч оновлено: %d",
+  "^green;Saved": "^green;Збережено"
+ },
+ "objects/smartterminal/smartcraftterminal.object": {
+  "Storage Terminal + crafting from the network. Holds any number of stations. Needs make_recipe_index.py.": "Термінал складу + крафт з мережі. Станцій - скільки завгодно (кнопка 'Станції'). Потрібен make_recipe_index.py.",
+  "Crafting Terminal": "Крафт-термінал"
+ },
+ "objects/smartterminal/smartterminal.object": {
+  "Shows the station network: take, put, sort. Items in the buffer go to chests.": "Показує вміст мережі станції: брати, класти, сортувати. Покладене в буфер іде в скрині.",
+  "Storage Terminal": "Термінал складу"
+ },
+ "objects/smartcombat/smartcombatdock.object": {
+  "Holds 2 combat drones, radius 300. Loot and pixels go to its storage.": "Док на 2 бойових дронів, радіус 300. Здобич і пікселі - у сховище.",
+  "Combat Drone Station I": "Бойовий док дронів I"
+ },
+ "objects/smartcombat/smartcombatdock2.object": {
+  "Holds 4 combat drones, radius 600. Loot and pixels go to its storage.": "Док на 4 бойових дронів, радіус 600. Здобич і пікселі - у сховище.",
+  "Combat Drone Station II": "Бойовий док дронів II"
+ },
+ "objects/smartcombat/smartcombatdock3.object": {
+  "Holds 6 combat drones, radius 600. Loot and pixels go to its storage.": "Док на 6 бойових дронів, радіус 600. Здобич і пікселі - у сховище.",
+  "Combat Drone Station III": "Бойовий док дронів III"
+ },
+ "objects/smartcombat/smartcombatdock4.object": {
+  "Holds 12 combat drones, radius 1200. Loot and pixels go to its storage.": "Док на 12 бойових дронів, радіус 1200. Здобич і пікселі - у сховище.",
+  "Combat Drone Station IV": "Бойовий док дронів IV"
+ },
+ "objects/smartdrone/smartdronedock.object": {
+  "Holds 2 mining drones, radius 300. Ore goes to its storage.": "Док на 2 дронів-шахтарів, радіус 300. Видобуток - у сховище.",
+  "Mining Drone Station I": "Док шахтарських дронів I"
+ },
+ "objects/smartdrone/smartdronedock2.object": {
+  "Holds 4 mining drones, radius 600. Ore goes to its storage.": "Док на 4 дронів-шахтарів, радіус 600. Видобуток - у сховище.",
+  "Mining Drone Station II": "Док шахтарських дронів II"
+ },
+ "objects/smartdrone/smartdronedock3.object": {
+  "Holds 6 mining drones, radius 600. Ore goes to its storage.": "Док на 6 дронів-шахтарів, радіус 600. Видобуток - у сховище.",
+  "Mining Drone Station III": "Док шахтарських дронів III"
+ },
+ "objects/smartdrone/smartdronedock4.object": {
+  "Holds 12 mining drones, radius 1200. Ore goes to its storage.": "Док на 12 дронів-шахтарів, радіус 1200. Видобуток - у сховище.",
+  "Mining Drone Station IV": "Док шахтарських дронів IV"
+ },
+ "objects/smartlogistics/smartlogisticshub.object": {
+  "2 cargo drones haul items from Source Markers (up to 300); sorters fill your chests.": "2 вантажних дронів возять усе з маркерів 'Звідки' (до 300) сюди; сортувальники - у 'Куди'.",
+  "Logistics Station I": "Логістична станція I"
+ },
+ "objects/smartlogistics/smartlogisticshub2.object": {
+  "4 cargo drones haul items from Source Markers (up to 600); sorters fill your chests.": "4 вантажних дронів возять усе з маркерів 'Звідки' (до 600) сюди; сортувальники - у 'Куди'.",
+  "Logistics Station II": "Логістична станція II"
+ },
+ "objects/smartlogistics/smartlogisticshub3.object": {
+  "6 cargo drones haul items from Source Markers (up to 900); sorters fill your chests.": "6 вантажних дронів возять усе з маркерів 'Звідки' (до 900) сюди; сортувальники - у 'Куди'.",
+  "Logistics Station III": "Логістична станція III"
+ },
+ "objects/smartlogistics/smartlogisticshub4.object": {
+  "8 cargo drones haul items from Source Markers (up to 1500); sorters fill your chests.": "8 вантажних дронів возять усе з маркерів 'Звідки' (до 1500) сюди; сортувальники - у 'Куди'.",
+  "Logistics Station IV": "Логістична станція IV"
+ },
+ "objects/smartlogistics/smartlogisticsmarker.object": {
+  "Place next to a chest: station sorter drones will deliver items into it.": "Маркер 'Куди': постав біля скрині - сортувальники станцій розкладатимуть у неї предмети.",
+  "Destination Marker": "Маркер 'Куди'"
+ },
+ "objects/smartlogistics/smartlogisticssource.object": {
+  "Place next to a chest: cargo drones will haul everything out of it.": "Маркер 'Звідки': постав біля скрині - вантажні дрони станції забиратимуть звідти все.",
+  "Source Marker": "Маркер 'Звідки'"
+ },
+ "items/active/smartbuildertool/smartbuildertool.activeitem": {
+  "LMB - corner 1, RMB - corner 2. Shift+LMB - construction window. Backpack cockroaches build.": "ЛКМ - кут 1, ПКМ - кут 2. Shift+ЛКМ - вікно будівництва. Будують таргани з рюкзака.",
+  "Builder's Tool": "Інструмент будівника"
+ },
+ "items/active/smartdroneremote/smartdroneremote.activeitem": {
+  "Drone settings, backpack modules and construction. Click to open.": "Налаштування дронів, модулі рюкзака й будівництво. Натисни, щоб відкрити.",
+  "Drone Remote": "Пульт дронів"
+ },
+ "items/armors/backitems/smartcombopack/smartcombopack.back": {
+  "1 mining + 1 combat, radius 30. Breathing, elements +20%, phys. +5%.": "Шахтарів: 1, бойових: 1, радіус 30. Дихання, стихії +20%, фіз. +5%.",
+  "Combo Drone Backpack I": "Комбінований рюкзак дронів I"
+ },
+ "items/armors/backitems/smartcombopack/smartcombopack2.back": {
+  "2 mining + 2 combat, radius 60. Breathing, elements +40%, phys. +10%.": "Шахтарів: 2, бойових: 2, радіус 60. Дихання, стихії +40%, фіз. +10%.",
+  "Combo Drone Backpack II": "Комбінований рюкзак дронів II"
+ },
+ "items/armors/backitems/smartcombopack/smartcombopack3.back": {
+  "3 mining + 3 combat, radius 60. Breathing, elements +60%, phys. +15%.": "Шахтарів: 3, бойових: 3, радіус 60. Дихання, стихії +60%, фіз. +15%.",
+  "Combo Drone Backpack III": "Комбінований рюкзак дронів III"
+ },
+ "items/armors/backitems/smartcombopack/smartcombopack4.back": {
+  "6 mining + 6 combat, radius 120. Breathing, elements +60%, phys. +20%, immunities.": "Шахтарів: 6, бойових: 6, радіус 120. Дихання, стихії +60%, фіз. +20%, імунітети.",
+  "Combo Drone Backpack IV": "Комбінований рюкзак дронів IV"
+ },
+ "items/armors/backitems/smartcombatpack/smartcombatpack.back": {
+  "2 combat drones, radius 30. Breathing, elements +20%, phys. +5%.": "2 бойових дронів, радіус 30. Дихання, стихії +20%, фіз. +5%.",
+  "Combat Drone Backpack I": "Бойовий рюкзак дронів I"
+ },
+ "items/armors/backitems/smartcombatpack/smartcombatpack2.back": {
+  "4 combat drones, radius 60. Breathing, elements +40%, phys. +10%.": "4 бойових дронів, радіус 60. Дихання, стихії +40%, фіз. +10%.",
+  "Combat Drone Backpack II": "Бойовий рюкзак дронів II"
+ },
+ "items/armors/backitems/smartcombatpack/smartcombatpack3.back": {
+  "6 combat drones, radius 60. Breathing, elements +60%, phys. +15%.": "6 бойових дронів, радіус 60. Дихання, стихії +60%, фіз. +15%.",
+  "Combat Drone Backpack III": "Бойовий рюкзак дронів III"
+ },
+ "items/armors/backitems/smartcombatpack/smartcombatpack4.back": {
+  "12 combat drones, radius 120. Breathing, elements +60%, phys. +20%, immunities.": "12 бойових дронів, радіус 120. Дихання, стихії +60%, фіз. +20%, імунітети.",
+  "Combat Drone Backpack IV": "Бойовий рюкзак дронів IV"
+ },
+ "items/armors/backitems/smartdronepack/smartdronepack.back": {
+  "2 mining drones, radius 30. Breathing, elements +20%, phys. +5%.": "2 дронів-шахтарів, радіус 30. Дихання, стихії +20%, фіз. +5%.",
+  "Mining Drone Backpack I": "Рюкзак шахтарських дронів I"
+ },
+ "items/armors/backitems/smartdronepack/smartdronepack2.back": {
+  "4 mining drones, radius 60. Breathing, elements +40%, phys. +10%.": "4 дронів-шахтарів, радіус 60. Дихання, стихії +40%, фіз. +10%.",
+  "Mining Drone Backpack II": "Рюкзак шахтарських дронів II"
+ },
+ "items/armors/backitems/smartdronepack/smartdronepack3.back": {
+  "6 mining drones, radius 60. Breathing, elements +60%, phys. +15%.": "6 дронів-шахтарів, радіус 60. Дихання, стихії +60%, фіз. +15%.",
+  "Mining Drone Backpack III": "Рюкзак шахтарських дронів III"
+ },
+ "items/armors/backitems/smartdronepack/smartdronepack4.back": {
+  "12 mining drones, radius 120. Breathing, elements +60%, phys. +20%, immunities.": "12 дронів-шахтарів, радіус 120. Дихання, стихії +60%, фіз. +20%, імунітети.",
+  "Mining Drone Backpack IV": "Рюкзак шахтарських дронів IV"
+ },
+ "items/armors/backitems/smartbuilderpack/smartbuilderpack.back": {
+  "2 builder cockroaches, radius 40. Breathing, elements +20%, phys. +5%.": "2 тарганів-будівельників, радіус 40. Дихання, стихії +20%, фіз. +5%.",
+  "Cockroach Builder Backpack I": "Рюкзак тарганів-будівельників I"
+ },
+ "items/armors/backitems/smartbuilderpack/smartbuilderpack2.back": {
+  "4 builder cockroaches, radius 60. Breathing, elements +40%, phys. +10%.": "4 тарганів-будівельників, радіус 60. Дихання, стихії +40%, фіз. +10%.",
+  "Cockroach Builder Backpack II": "Рюкзак тарганів-будівельників II"
+ },
+ "items/armors/backitems/smartbuilderpack/smartbuilderpack3.back": {
+  "6 builder cockroaches, radius 90. Breathing, elements +60%, phys. +15%.": "6 тарганів-будівельників, радіус 90. Дихання, стихії +60%, фіз. +15%.",
+  "Cockroach Builder Backpack III": "Рюкзак тарганів-будівельників III"
+ },
+ "items/armors/backitems/smartbuilderpack/smartbuilderpack4.back": {
+  "8 builder cockroaches, radius 120. Breathing, elements +60%, phys. +20%, immunities.": "8 тарганів-будівельників, радіус 120. Дихання, стихії +60%, фіз. +20%, імунітети.",
+  "Cockroach Builder Backpack IV": "Рюкзак тарганів-будівельників IV"
+ }
+}

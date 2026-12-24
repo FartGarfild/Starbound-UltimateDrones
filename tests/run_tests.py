@@ -87,7 +87,7 @@ case('Сортування станції: «заповнювати порожн
 def transport():
     r, errs = runtr('hub4', 300)
     return (r['far'] == '' and r['farLocker'] == '' and r['S1'] == '' and r['S2'] == '' and r['lost'] == 0
-            and r['unloadedDrones'] == 0 and r['LOOP'] == 'copperore=157'), r
+            and r['unloadedDrones'] == 0 and r['LOOP'] == 'copperore=157' and r['cargoLate'] == 0), r
 case('Логістична станція: далека шахта -> склад, без втрат', transport)
 def transport_fill():
     r, errs = runtr('fill', 300)
@@ -208,7 +208,8 @@ def stations_ui():
       H = {
         smartTerm_stations = function() return LIST end,
         smartTerm_addStation = function(it) table.insert(LIST, it) return true end,
-        smartTerm_removeStation = function(i, name) local it = LIST[i]; if not it or it.name ~= name then return nil end table.remove(LIST, i) return it end }
+        smartTerm_removeStation = function(i, name) local it = LIST[i]; if not it or it.name ~= name then return nil end table.remove(LIST, i) OUT = it return { item = it, token = 7 } end,
+        smartTerm_stationTaken = function(tok) ACK = tok return true end }
       world = { sendEntityMessage = function(id, m, a, b) return done(H[m](a, b)) end }
       pane = { sourceEntity = function() return 9 end, dismiss = function() end }
       widget = { setText = function(n, t) TEXT[n] = t end, setItemSlotItem = function(n, it) SLOTS[n] = it end }
@@ -226,12 +227,12 @@ def stations_ui():
     n = len(G.LIST)
     pages = G.TEXT['page']
     L.execute('SWAP = { name = "dirt", count = 3 }'); G.onSlot('s0'); G.update(0.1)
-    rejected = G.SWAP is not None and len(G.LIST) == 50 and 'не станція' in str(G.TEXT['status'])
+    rejected = G.SWAP is not None and len(G.LIST) == 50 and 'Not a crafting station' in str(G.TEXT['status'])
     L.execute('SWAP = nil'); G.onNext(); G.update(0.1)
     G.onSlot('s2'); G.update(0.1); G.update(0.1)   # 2-га сторінка, 3-й слот = 48-ма станція
     took = G.SWAP.name if G.SWAP else None
     cfg = json.load(open(R + '/interface/smartdrones/stations.config'))
-    ok = n == 50 and pages == '1/2' and rejected and took == 'table47' and len(G.LIST) == 49 and 'Станцій: 49' in str(G.TEXT['count'])
+    ok = n == 50 and pages == '1/2' and rejected and took == 'table47' and G.ACK == 7 and len(G.LIST) == 49 and 'Stations: 49' in str(G.TEXT['count'])
     return ok, (n, pages, rejected, took, len(G.LIST), G.TEXT['count'])
 case('Вікно «Станції»: 50 станцій, сторінки, додати/забрати, не-станція не береться', stations_ui)
 for script, name in [('guitest.py', 'Вікно пульта (кліки, межі, збереження)'), ('modtest.py', 'Вікно модулів (слоти, обмін, рівні)'), ('buildguitest.py', 'Вікно «Будівництво» та інструмент будівника'), ('termtest.py', 'Термінал складу: список, взяти/покласти, зсипати схоже, буфер'), ('crafttest.py', 'Крафт-термінал: станції в слотах, рецепти, крафт з мережі, повний інвентар'), ('gentest.py', 'Генератор списку рецептів: .pak, патчі, FU'), ('scaletest.py', 'Масштаб спрайтів дронів з конфігу'), ('parktest.py', 'Станції: без роботи дрони ховаються й не вилітають, робота з’явилась - вилітають')]:
@@ -320,6 +321,68 @@ def object_art():
                     bad.append((name, 'картинка вилазить за тайли', px, w))
     return not bad and n > 0, bad
 case('Об’єкти: картинки, шари світіння й іконки на місці, малюнок у межах своїх тайлів', object_art)
+
+def stations_survive():
+    """термінал зняли й поставили знову: станції ті самі; закрите вікно не губить станцію; знищення - на землю"""
+    from lupa import lua53
+    R = os.path.normpath(os.path.join(HERE, '..', 'UltimateDrones'))
+    d = json.load(open(R + '/objects/smartterminal/smartcraftterminal.object'))
+    L = lua53.LuaRuntime(unpack_returned_tuples=True); G = L.globals(); G.MOD_ROOT = R
+    G.RETAIN = bool(d.get('retainObjectParametersInItem')); G.BUF = d['bufferSlots']
+    L.execute("""
+      local function copy(v) if type(v) ~= "table" then return v end local o = {} for k, x in pairs(v) do o[k] = copy(x) end return o end
+      function place(item)      -- новий об'єкт з предмета: сховище порожнє, є лише параметри предмета
+        PARAMS = copy(item.parameters or {}); self = {}; storage = {}; H = {}; GROUND = {}
+        config = { getParameter = function(k) if PARAMS[k] ~= nil then return copy(PARAMS[k]) end
+          if k == "bufferSlots" then return BUF elseif k == "retainObjectParametersInItem" then return RETAIN end end }
+        object = { setConfigParameter = function(k, v) PARAMS[k] = copy(v) end }
+        entity = { id = function() return 5 end, position = function() return { 0, 0 } end }
+        message = { setHandler = function(n, f) H[n] = f end }
+        world = { containerSize = function() return 23 end, containerItemAt = function() return nil end,
+          spawnItem = function(it) GROUND[#GROUND + 1] = it end }
+        function require() end
+        SmartDroneTerminal = { new = function() return { cfg = {}, refresh = function() end } end }; SmartStation = {}
+        assert(loadfile(MOD_ROOT .. "/objects/smartterminal/smartterminal.lua"))(); init()
+      end
+      function pickup(smash) die(smash); return { name = "smartcraftterminal", parameters = (RETAIN and not smash) and copy(PARAMS) or nil } end
+      function names() local o = {} for _, it in ipairs(H.smartTerm_stations()) do o[#o + 1] = it.name end return table.concat(o, ",") end
+      place({})
+      for i = 1, 40 do H.smartTerm_addStation(nil, nil, { name = "st" .. i, count = 1, parameters = { stage = i } }) end
+      local it = pickup(false); G1 = #GROUND; place(it); N1 = #H.smartTerm_stations(); S40 = H.smartTerm_stations()[40].parameters.stage
+      -- забрав першу з підтвердженням
+      local r = H.smartTerm_removeStation(nil, nil, 1, "st1"); H.smartTerm_stationTaken(nil, nil, r.token)
+      for _ = 1, 100 do update(0.1) end; N2 = #H.smartTerm_stations()
+      -- вікно закрили до відповіді: вертається
+      H.smartTerm_removeStation(nil, nil, 1, "st2"); N3 = #H.smartTerm_stations()
+      for _ = 1, 100 do update(0.1) end; N4 = #H.smartTerm_stations()
+      -- ще раз зняв і поставив: без дублів і без забраної
+      place(pickup(false)); N5 = #H.smartTerm_stations(); HAS1 = names():find("st1,") ~= nil
+      -- старий термінал (станції лише у сховищі) після оновлення мода
+      storage = { stations = { { name = "old", count = 1 } } }; PARAMS = {}; self = {}; init(); place(pickup(false)); OLD = names()
+      pickup(true); SM = #GROUND
+      -- гра не зберегла параметр: на землю
+      place({}); H.smartTerm_addStation(nil, nil, { name = "x", count = 1 }); RETAIN = false; pickup(false); NR = #GROUND
+    """)
+    r = tuple(G[k] for k in ('N1', 'S40', 'G1', 'N2', 'N3', 'N4', 'N5', 'HAS1', 'OLD', 'SM', 'NR'))
+    return r == (40, 40, 0, 39, 38, 39, 39, False, 'old', 1, 1), r
+case('Крафт-термінал: станції переживають зняття й нове встановлення, закриття вікна; знищення - на землю', stations_survive)
+
+def english():
+    """основа мода - без кирилиці в текстах; українська збірка перекладає всі тексти назад"""
+    sys.path.insert(0, os.path.join(HERE, '..', 'tools', 'lang'))
+    import strings as S
+    R = os.path.normpath(os.path.join(HERE, '..', 'UltimateDrones')); bad = []
+    uk = json.load(open(os.path.join(HERE, '..', 'tools', 'lang', 'uk.json'), encoding='utf8'))
+    for p in S.files(R):
+        rel = os.path.relpath(p, R); t = open(p, encoding='utf8').read(); found = set()
+        for line in t.split('\n'):
+            for a, b in S.spans(line, p):
+                s = line[a:b]; found.add(s)
+                if S.CYR.search(s) and 'абвгґ' not in s.lower(): bad.append((rel, s))
+        for e in uk.get(rel, {}):
+            if e not in found: bad.append((rel, 'зайве в uk.json', e))
+    return not bad, bad[:5]
+case('Тексти: основа англійською, словник української збірки без застарілих рядків', english)
 
 print(f'\n{sum(results)}/{len(results)} сценаріїв пройдено')
 sys.exit(0 if all(results) else 1)

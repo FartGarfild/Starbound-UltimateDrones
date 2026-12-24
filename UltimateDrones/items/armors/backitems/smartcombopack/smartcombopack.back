@@ -6,8 +6,8 @@
   "rarity": "Uncommon",
   "category": "backwear",
   "tooltipKind": "back",
-  "description": "Шахтарів: 1, бойових: 1, радіус 30. Дихання, стихії +20%, фіз. +5%.",
-  "shortdescription": "Комбінований рюкзак дронів I",
+  "description": "1 mining + 1 combat, radius 30. Breathing, elements +20%, phys. +5%.",
+  "shortdescription": "Combo Drone Backpack I",
   "maleFrames": "back1.png",
   "femaleFrames": "back1.png",
   "statusEffects": [
