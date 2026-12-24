@@ -52,12 +52,19 @@ function SmartDroneHome.new(o)
   h.bad = {}           -- key -> час
   h.candidates = {}
   h.candSet = {}
+  -- станції: дрони без роботи ховаються (hasWork(тип, конфіг) -> є робота для цього типу?)
+  h.hasWork = (h.mode == "dock") and o.hasWork or nil
+  h.parkCfg = o.parkConfig or {}
+  if h.parkCfg.enabled == false then h.hasWork = nil end
+  h.demand = {}
+  h.demandTimer = 0
   h:resetScan()
   log("home %s init: mode=%s maxDrones=%s radius=%s", entity.id(), h.mode, h.maxDrones, h.radius)
 
   message.setHandler("smartDrone_ping", function(_, _, id, kind) return h:onPing(id, kind) end)
   h.lootClaims = {}
   message.setHandler("smartDrone_claimLoot", function(_, _, id, mobId) return h:onClaimLoot(id, mobId) end)
+  message.setHandler("smartDrone_park", function(_, _, id) return h:onPark(id) end)
   if h.scanOre then
     message.setHandler("smartDrone_requestTarget", function(_, _, id, pos) return h:onRequest(id, pos) end)
     message.setHandler("smartDrone_release", function(_, _, id, tile, bad) h:onRelease(id, tile, bad) end)
@@ -337,6 +344,50 @@ function SmartDroneHome:onClaimLoot(id, mobId)
   return true
 end
 
+-- є незайнята руда (для рішення "випускати шахтарів чи ні")
+function SmartDroneHome:hasOreWork()
+  local checked = 0
+  for _, p in ipairs(self.candidates) do
+    local c = self.claims[tkey(p[1], p[2])]
+    if not c or self.t - c.t > CLAIM_TTL then
+      local st = self:candidateState(p)
+      if st ~= "gone" then return true end
+    end
+    checked = checked + 1
+    if checked > 400 then return true end      -- довгий список: робота точно є
+  end
+  return false
+end
+
+function SmartDroneHome:wants(kind)
+  if not self.hasWork then return true end
+  local d = self.demand[kind]
+  if d == nil then return true end
+  return d
+end
+
+function SmartDroneHome:refreshDemand(dt)
+  if not self.hasWork then return end
+  self.demandTimer = self.demandTimer - dt
+  if self.demandTimer > 0 then return end
+  self.demandTimer = self.parkCfg.checkInterval or 1.0
+  for i, k in ipairs(self.kinds) do
+    local ok, w = pcall(self.hasWork, k.type, k.config, self)
+    self.demand[i] = (not ok) or (w ~= false)      -- помилка перевірки = вважати, що робота є
+  end
+end
+
+-- дрон питає, чи можна сховатися в станцію
+function SmartDroneHome:onPark(id)
+  local d = self.drones[id]
+  if not d or not self.hasWork then return false end
+  if self:wants(d.kind) then return false end
+  self.drones[id] = nil
+  self:releaseAllOf(id)
+  log("home %s: drone %s parked (no work)", entity.id(), id)
+  return true
+end
+
 function SmartDroneHome:spawnOne(kind)
   local k = self.kinds[kind]
   local p = self.spawnPos()
@@ -376,11 +427,12 @@ function SmartDroneHome:update(dt)
   end
 
   if self.scanOre then self:stepScan(self.tilesPerUpdate) end
+  self:refreshDemand(dt)
 
   self.spawnCooldown = self.spawnCooldown - dt
   if self.spawnCooldown <= 0 then
     for i, k in ipairs(self.kinds) do
-      if self:droneCount(i) + #self.pending[i] < k.count then
+      if self:wants(i) and self:droneCount(i) + #self.pending[i] < k.count then
         self:spawnOne(i)
         self.spawnCooldown = 0.75
         break

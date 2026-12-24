@@ -2,6 +2,7 @@
 -- Знає точки 'Звідки' (реєстр у властивості світу), видає дронам рейси,
 -- пам'ятає, де було порожньо, і за потреби тримає джерела завантаженими.
 require "/scripts/smartdrone/sources.lua"
+require "/scripts/smartdrone/objutil.lua"
 
 SmartDroneTransport = {}
 SmartDroneTransport.__index = SmartDroneTransport
@@ -79,6 +80,45 @@ function SmartDroneTransport:requestJob(droneId)
   best.claimedAt = self.t
   local avoid = self.destPositions and self.destPositions() or {}
   return { pos = best.pos, avoid = avoid }
+end
+
+-- заглянути в джерело без дрона: true - щось лежить / не знаємо, false - точно порожньо
+local function hasItems(id)
+  local ok, items = pcall(world.containerItems, id)
+  if not ok or type(items) ~= "table" then return false end
+  for _, it in pairs(items) do
+    if type(it) == "table" and it.name then return true end
+  end
+  return false
+end
+
+function SmartDroneTransport:peek(s)
+  if world.material(s.pos, "foreground") == nil and world.material(s.pos, "background") == nil then
+    return true                                   -- ділянка не завантажена: хай летить і подивиться
+  end
+  local ok, markers = pcall(world.objectQuery, { s.pos[1] + 0.5, s.pos[2] + 0.5 }, 1.5, { name = "smartlogisticssource" })
+  if not ok or not markers or #markers == 0 then return true end   -- маркер зник: дрон це підтвердить
+  local mp = world.entityPosition(markers[1])
+  local found = false
+  SmartDroneObj.allNear(mp, self.cfg.markerRadius or 2.5, function(id)
+    if found or id == markers[1] or id == self.hubId then return false end
+    local name = world.entityName(id)
+    if name == "smartlogisticsmarker" or name == "smartlogisticssource" then return false end
+    if hasItems(id) then found = true end
+    return false
+  end)
+  return found
+end
+
+-- чи є куди летіти: незайняте джерело, де, судячи з усього, щось лежить
+function SmartDroneTransport:hasJob()
+  for _, s in pairs(self.sources) do
+    if not s.claimedBy and self.t >= s.emptyUntil and self.t >= (s.peekUntil or 0) then
+      if self:peek(s) then return true end
+      s.peekUntil = self.t + (self.cfg.peekInterval or 3)
+    end
+  end
+  return false
 end
 
 -- звіт дрона: скільки забрав; "gone" - маркера там уже немає

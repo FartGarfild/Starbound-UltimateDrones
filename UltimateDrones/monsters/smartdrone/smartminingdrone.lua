@@ -1,4 +1,5 @@
 require "/scripts/smartdrone/spritescale.lua"
+require "/scripts/smartdrone/park.lua"
 -- Smart Mining Drones: логіка дрона
 -- Ціль видає "дім" (док або рюкзак) повідомленням smartDrone_requestTarget.
 -- Стани: idle -> requesting -> mine -> collect -> (idle | return)
@@ -330,6 +331,10 @@ function update(dt)
   local home = M.homePos(s)
   local paused = M.enemiesNear(s, dt)
   s.reqCooldown = s.reqCooldown - dt
+  -- станція: без руди дрон ховається в док
+  local parkIdle = (s.state == "idle" or s.state == "requesting") and s.cargoCount == 0 and s.lastEmpty
+    and not s.nextTarget and not s.target and vlen(world.distance(pos, home)) < 6
+  if SmartDronePark.tick(s, dt, parkIdle) then SmartDronePark.vanish(s) return end
 
   if paused and s.state == "mine" then
     M.release(s, s.target, false)

@@ -13,6 +13,34 @@ local function log(fmt, ...)
   if sb and sb.logInfo then sb.logInfo("[SmartDrones] " .. fmt, ...) end
 end
 
+-- чи є робота для дронів цього типу біля станції
+local function hostileNear(pos, radius)
+  local ok, ids = pcall(world.monsterQuery, pos, radius)
+  if not ok or not ids then return false end
+  for _, id in ipairs(ids) do
+    local okA, aggr = pcall(world.entityAggressive, id)
+    if okA and aggr then
+      local dead = false
+      if world.entityHealth then
+        local okH, hp = pcall(world.entityHealth, id)
+        dead = okH and type(hp) == "table" and hp[1] and hp[1] <= 0
+      end
+      if not dead then return true end
+    end
+  end
+  return false
+end
+
+local function stationHasWork(st)
+  return function(ktype, kcfg, home)
+    if ktype == "smartminingdrone" then return home:hasOreWork() end
+    if ktype == "smartcombatdrone" then return hostileNear(st.getPos(), (kcfg or {}).workRadius or 30) end
+    if ktype == "smartlogisticsdrone" then return st.logistics == nil or st.logistics:hasJob() end
+    if ktype == "smartcargodrone" then return st.transport == nil or st.transport:hasJob() end
+    return true
+  end
+end
+
 local function buildHome(st, ignoreIds)
   local ov = st.overrides
   if st.idleHidden then
@@ -39,7 +67,9 @@ local function buildHome(st, ignoreIds)
     respawnTime = t.respawnTime or 5.0,
     tilesPerUpdate = t.tilesPerUpdate or 300,
     scanOre = SmartDroneSettings.hasMiners(kinds),
-    ignoreIds = ignoreIds
+    ignoreIds = ignoreIds,
+    hasWork = (st.mode == "dock") and stationHasWork(st) or nil,
+    parkConfig = SmartDroneSettings.all().dockPark
   })
   if st.miningFilter then h:setOreFilter(st.miningFilter) end
   return h

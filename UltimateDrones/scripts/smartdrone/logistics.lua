@@ -173,6 +173,25 @@ function SmartDroneLogistics:requestJob()
   return nil
 end
 
+-- чи є що розкласти: як requestJob, але нічого не забирає
+function SmartDroneLogistics:hasJob()
+  if #self.chests == 0 then return false end
+  local ok, size = pcall(world.containerSize, self.dockId)
+  if not ok or not size then return false end
+  local retry = self.cfg.retryNoDest or 10
+  for slot = 0, size - 1 do
+    local it = world.containerItemAt(self.dockId, slot)
+    if it and it.name then
+      local last = self.noDest[it.name]
+      if not (last and self.t - last < retry) then
+        if self:findDest(it) then return true end
+        self.noDest[it.name] = self.t
+      end
+    end
+  end
+  return false
+end
+
 -- дрон повертає те, що не вдалося покласти
 function SmartDroneLogistics:returnItem(item)
   if not item or not item.name then return end

@@ -36,8 +36,8 @@ case('Шахтарський рюкзак II: уся руда в радіусі,
 case('Шахтарський рюкзак IV', lambda: mining_ok(sim('sim2.lua', 'owner', 'smartdronepack4', 300), 'oreInInventory'))
 def dock1():
     r = sim('sim_load.lua', 'dock', 'smartdronedock', 600, W=1024)
-    return (r['minedInRadius'] == r['oresInRadius'] and r['unloads'] == 0 and r['oreInStorage'] == 2 * r['oresInRadius']), r
-case('Шахтарська станція I (радіус 300, модель завантаження світу)', dock1)
+    return (r['minedInRadius'] == r['oresInRadius'] and r['unloads'] == 0 and r['oreInStorage'] == 2 * r['oresInRadius'] and r['aliveEnd'] == 0), r
+case('Шахтарська станція I (радіус 300, модель завантаження світу; руда скінчилась - дрони в доці)', dock1)
 def dock4():
     r = sim('sim_load.lua', 'dock', 'smartdronedock4', 1200, W=3072)
     return (r['minedInRadius'] == r['oresInRadius'] and r['unloads'] == 0), r
@@ -48,9 +48,9 @@ def combo():
 case('Комбо-рюкзак IV: вороги знищені, руда зібрана', combo)
 def combat(mode, key, secs):
     r = sim('sim_combat.lua', mode, key, secs)
-    return (r['inAlive'] == 0 and r['critterHits'] == 0 and r['badShots'] == 0 and r['dropsLeftOnGround'] == 0
+    return (r['inAlive'] == 0 and (mode != 'dock' or r['drones'] == 0) and r['critterHits'] == 0 and r['badShots'] == 0 and r['dropsLeftOnGround'] == 0
             and r['aliveAfterHomeGone'] == 0), r
-case('Бойова станція II: без пострілів зі стін, увесь дроп зібрано', lambda: combat('dock', 'smartcombatdock2', 150))
+case('Бойова станція II: без пострілів зі стін, увесь дроп зібрано, після бою дрони в доці', lambda: combat('dock', 'smartcombatdock2', 150))
 case('Бойовий рюкзак IV', lambda: combat('owner', 'smartcombatpack4', 200))
 def hidden():
     r = sim('sim2.lua', 'owner', 'smartdronepack2', 60, extra='PLAYER_PROPS = { smartdrones_settings = { pack = { hidden = true } } }')
@@ -234,7 +234,7 @@ def stations_ui():
     ok = n == 50 and pages == '1/2' and rejected and took == 'table47' and len(G.LIST) == 49 and 'Станцій: 49' in str(G.TEXT['count'])
     return ok, (n, pages, rejected, took, len(G.LIST), G.TEXT['count'])
 case('Вікно «Станції»: 50 станцій, сторінки, додати/забрати, не-станція не береться', stations_ui)
-for script, name in [('guitest.py', 'Вікно пульта (кліки, межі, збереження)'), ('modtest.py', 'Вікно модулів (слоти, обмін, рівні)'), ('buildguitest.py', 'Вікно «Будівництво» та інструмент будівника'), ('termtest.py', 'Термінал складу: список, взяти/покласти, зсипати схоже, буфер'), ('crafttest.py', 'Крафт-термінал: станції в слотах, рецепти, крафт з мережі, повний інвентар'), ('gentest.py', 'Генератор списку рецептів: .pak, патчі, FU'), ('scaletest.py', 'Масштаб спрайтів дронів з конфігу')]:
+for script, name in [('guitest.py', 'Вікно пульта (кліки, межі, збереження)'), ('modtest.py', 'Вікно модулів (слоти, обмін, рівні)'), ('buildguitest.py', 'Вікно «Будівництво» та інструмент будівника'), ('termtest.py', 'Термінал складу: список, взяти/покласти, зсипати схоже, буфер'), ('crafttest.py', 'Крафт-термінал: станції в слотах, рецепти, крафт з мережі, повний інвентар'), ('gentest.py', 'Генератор списку рецептів: .pak, патчі, FU'), ('scaletest.py', 'Масштаб спрайтів дронів з конфігу'), ('parktest.py', 'Станції: без роботи дрони ховаються й не вилітають, робота з’явилась - вилітають')]:
     def run(script=script):
         out = subprocess.run([sys.executable, script], capture_output=True, text=True).stdout
         return 'УСЕ ГАРАЗД' in out, out[-400:]

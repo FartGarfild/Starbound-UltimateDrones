@@ -1,4 +1,5 @@
 require "/scripts/smartdrone/spritescale.lua"
+require "/scripts/smartdrone/park.lua"
 -- Smart Drones: логістичний дрон станції.
 -- Бере в станції завдання (стак + скриня), відносить, кладе; залишок повертає в станцію.
 -- Стани: idle -> requesting -> carry -> (returning) -> idle
@@ -125,6 +126,8 @@ function update(dt)
   if s.dead then return end
   M.keepLoaded(s, dt)
   s.jobTimer = s.jobTimer - dt
+  local parkIdle = (s.state == "idle" or s.state == "requesting") and not s.carried
+  if SmartDronePark.tick(s, dt, parkIdle) then SmartDronePark.vanish(s) return end
 
   if s.state == "idle" then
     M.hover(s, dt)

@@ -1,4 +1,5 @@
 require "/scripts/smartdrone/spritescale.lua"
+require "/scripts/smartdrone/park.lua"
 -- Smart Mining Drones: бойовий дрон
 -- Шукає агресивних монстрів у радіусі дому (док або гравець), займає вільну
 -- позицію з чистою лінією вогню і стріляє. Після вбивства збирає дроп.
@@ -457,6 +458,11 @@ function update(dt)
   if vlen(world.distance(pos, home)) > s.cfg.workRadius + s.cfg.leash then
     s.targetId = nil
   end
+
+  -- станція: ворогів нема - дрон ховається в док
+  local parkIdle = not s.targetId and not s.loot and #s.lootQueue == 0 and s.cargoCount == 0
+    and vlen(world.distance(pos, home)) < 6
+  if SmartDronePark.tick(s, dt, parkIdle) then SmartDronePark.vanish(s) return end
 
   if s.targetId then
     -- бій; перерваний збір повертаємо на початок черги
