@@ -1,3 +1,4 @@
+require "/scripts/smartdrone/spritescale.lua"
 -- Smart Drones: дрон-будівельник рюкзака.
 -- Бере в рюкзака тайл (смартфон гравця тримає завдання), бере блоки з інвентаря гравця,
 -- летить і ставить. Нічого не ламає: зайнятий тайл просто пропускається.
@@ -27,6 +28,7 @@ end
 local function vlen(v) return math.sqrt(v[1] * v[1] + v[2] * v[2]) end
 
 function init()
+  self.spriteScale = SmartSpriteScale.apply("smartbuilderdrone")
   local user = config.getParameter("droneConfig", {}) or {}
   self.cfg = {}
   for k, v in pairs(DEFAULTS) do
@@ -169,7 +171,7 @@ function M.seat(s)
     local x = math.floor(hp[1] + base + side * shift)
     for y = math.floor(hp[2]) + 1, math.floor(hp[2]) - 8, -1 do
       if solid(x, y) and not solid(x, y + 1) and not solid(x, y + 2) then
-        return { hp[1] + base + side * shift, y + 1 + FEET }
+        return { hp[1] + base + side * shift, y + 1 + FEET * (s.spriteScale or 1) }
       end
     end
   end

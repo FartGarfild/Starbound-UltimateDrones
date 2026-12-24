@@ -234,7 +234,7 @@ def stations_ui():
     ok = n == 50 and pages == '1/2' and rejected and took == 'table47' and len(G.LIST) == 49 and 'Станцій: 49' in str(G.TEXT['count'])
     return ok, (n, pages, rejected, took, len(G.LIST), G.TEXT['count'])
 case('Вікно «Станції»: 50 станцій, сторінки, додати/забрати, не-станція не береться', stations_ui)
-for script, name in [('guitest.py', 'Вікно пульта (кліки, межі, збереження)'), ('modtest.py', 'Вікно модулів (слоти, обмін, рівні)'), ('buildguitest.py', 'Вікно «Будівництво» та інструмент будівника'), ('termtest.py', 'Термінал складу: список, взяти/покласти, зсипати схоже, буфер'), ('crafttest.py', 'Крафт-термінал: станції в слотах, рецепти, крафт з мережі, повний інвентар'), ('gentest.py', 'Генератор списку рецептів: .pak, патчі, FU')]:
+for script, name in [('guitest.py', 'Вікно пульта (кліки, межі, збереження)'), ('modtest.py', 'Вікно модулів (слоти, обмін, рівні)'), ('buildguitest.py', 'Вікно «Будівництво» та інструмент будівника'), ('termtest.py', 'Термінал складу: список, взяти/покласти, зсипати схоже, буфер'), ('crafttest.py', 'Крафт-термінал: станції в слотах, рецепти, крафт з мережі, повний інвентар'), ('gentest.py', 'Генератор списку рецептів: .pak, патчі, FU'), ('scaletest.py', 'Масштаб спрайтів дронів з конфігу')]:
     def run(script=script):
         out = subprocess.run([sys.executable, script], capture_output=True, text=True).stdout
         return 'УСЕ ГАРАЗД' in out, out[-400:]

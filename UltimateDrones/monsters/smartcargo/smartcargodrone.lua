@@ -1,3 +1,4 @@
+require "/scripts/smartdrone/spritescale.lua"
 -- Smart Drones: вантажний дрон логістичної станції (хаба).
 -- Летить до точки 'Звідки', забирає вміст скрині/станції біля маркера, везе в сховище хаба.
 -- Стани: idle -> requesting -> outbound -> loading -> inbound -> unloading -> idle
@@ -30,6 +31,7 @@ end
 local function vlen(v) return math.sqrt(v[1] * v[1] + v[2] * v[2]) end
 
 function init()
+  SmartSpriteScale.apply("smartcargodrone")
   local user = config.getParameter("droneConfig", {}) or {}
   self.cfg = {}
   for k, v in pairs(DEFAULTS) do

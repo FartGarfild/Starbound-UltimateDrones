@@ -1,3 +1,4 @@
+require "/scripts/smartdrone/spritescale.lua"
 -- Smart Mining Drones: бойовий дрон
 -- Шукає агресивних монстрів у радіусі дому (док або гравець), займає вільну
 -- позицію з чистою лінією вогню і стріляє. Після вбивства збирає дроп.
@@ -43,6 +44,7 @@ end
 local function vlen(v) return math.sqrt(v[1] * v[1] + v[2] * v[2]) end
 
 function init()
+  SmartSpriteScale.apply("smartcombatdrone")
   local user = config.getParameter("droneConfig", {}) or {}
   self.cfg = {}
   for k, v in pairs(DEFAULTS) do

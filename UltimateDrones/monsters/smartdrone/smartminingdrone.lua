@@ -1,3 +1,4 @@
+require "/scripts/smartdrone/spritescale.lua"
 -- Smart Mining Drones: логіка дрона
 -- Ціль видає "дім" (док або рюкзак) повідомленням smartDrone_requestTarget.
 -- Стани: idle -> requesting -> mine -> collect -> (idle | return)
@@ -37,6 +38,7 @@ local function vlen(v) return math.sqrt(v[1] * v[1] + v[2] * v[2]) end
 local function center(p) return { p[1] + 0.5, p[2] + 0.5 } end
 
 function init()
+  SmartSpriteScale.apply("smartminingdrone")
   local user = config.getParameter("droneConfig", {}) or {}
   self.cfg = {}
   for k, v in pairs(DEFAULTS) do

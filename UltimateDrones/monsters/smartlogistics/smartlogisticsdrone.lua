@@ -1,3 +1,4 @@
+require "/scripts/smartdrone/spritescale.lua"
 -- Smart Drones: логістичний дрон станції.
 -- Бере в станції завдання (стак + скриня), відносить, кладе; залишок повертає в станцію.
 -- Стани: idle -> requesting -> carry -> (returning) -> idle
@@ -22,6 +23,7 @@ end
 local function vlen(v) return math.sqrt(v[1] * v[1] + v[2] * v[2]) end
 
 function init()
+  SmartSpriteScale.apply("smartlogisticsdrone")
   local user = config.getParameter("droneConfig", {}) or {}
   self.cfg = {}
   for k, v in pairs(DEFAULTS) do

@@ -17,7 +17,10 @@
       "body": {
         "properties": {
           "centered": true,
-          "zLevel": 1
+          "zLevel": 1,
+          "transformationGroups": [
+            "scale"
+          ]
         },
         "partStates": {
           "body": {
@@ -52,6 +55,11 @@
       "type": "flash",
       "time": 0,
       "directives": "?multiply=ffffff00"
+    }
+  },
+  "transformationGroups": {
+    "scale": {
+      "interpolated": false
     }
   }
 }
