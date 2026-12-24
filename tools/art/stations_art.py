@@ -1,5 +1,5 @@
 # Запуск: python3 stations_art.py tools/art/src UltimateDrones
-# Генерує спрайти станцій (2x щільність, у грі ?scalenearest=0.5), рюкзаків (1x) та іконок з вирізаних малюнків
+# Генерує спрайти станцій (2x щільність, у грі шар зі scale 0.5), рюкзаків (1x) та іконок з вирізаних малюнків
 import pickle, json, sys, os
 import numpy as np
 from PIL import Image
@@ -56,7 +56,9 @@ for key, folder, pre, W, H in STATIONS:
         d = json.load(open(p))
         wt, ht = (W // 2 + 7) // 8, (H // 2 + 7) // 8
         o = d['orientations'][0]
-        o['image'] = f'{pre}{sfx}.png?scalenearest=0.5'
+        # стиснення при виведенні на екран (не ?scalenearest: та директива викидає кожен другий піксель)
+        o.pop('image', None)
+        o['imageLayers'] = [{'image': f'{pre}{sfx}.png', 'transformation': [[0.5, 0, 0], [0, 0.5, 0], [0, 0, 1]], 'scale': 0.5}]
         o.pop('spaceScan', None)
         x0 = -(wt // 2)
         o['imagePosition'] = [x0 * 8 + (wt * 8 - W // 2) // 2, 0]   # по центру своїх тайлів

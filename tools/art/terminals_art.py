@@ -1,5 +1,5 @@
 # Запуск: python3 tools/art/terminals_art.py tools/art/src_terminal UltimateDrones
-# Термінали з малюнків 48x48 (у грі ?scalenearest=0.5 -> 24x24 = 3x3 тайли). Пікселі автора не змінюються.
+# Термінали з малюнків 48x48 (у грі шар зі scale 0.5 -> 24x24 = 3x3 тайли; НЕ ?scalenearest - та директива викидає кожен другий піксель). Пікселі автора не змінюються.
 #   <name>.png          - стіна: малюнок як є;  <name>lit.png - те саме без пікселів, що світяться
 #   <name>floor*.png    - підлога: малюнок опущено, щоб клавіатура стояла на землі
 import sys, json
@@ -7,6 +7,8 @@ import numpy as np
 from PIL import Image
 SRC, R = sys.argv[1], sys.argv[2]
 OUT = R + '/objects/smartterminal/'
+# стиснення при виведенні на екран; transformation головніша, scale - запасний ключ
+HALF = {"transformation": [[0.5, 0, 0], [0, 0.5, 0], [0, 0, 1]], "scale": 0.5}
 
 def screen_box(a):
     """внутрішність екрана = рамка чорних пікселів"""
@@ -51,8 +53,8 @@ for name in ('smartterminal', 'smartcraftterminal'):
     p = f'{OUT}{name}.object'; d = json.load(open(p))
     def orient(sfx, anchor):
         return {"imageLayers": [
-                    {"image": f"{name}{sfx}.png?scalenearest=0.5", "fullbright": True},
-                    {"image": f"{name}{sfx}lit.png?scalenearest=0.5"}],
+                    {"image": f"{name}{sfx}.png", "fullbright": True, **HALF},
+                    {"image": f"{name}{sfx}lit.png", **HALF}],
                 "imagePosition": [-8, 0],
                 "spaces": [[x, y] for y in range(3) for x in (-1, 0, 1)],
                 "anchors": [anchor]}

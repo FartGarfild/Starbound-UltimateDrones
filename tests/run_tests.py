@@ -303,12 +303,14 @@ def object_art():
         d = json.loads(re.sub(r'//[^\n]*', '', open(p).read())); base = os.path.dirname(p); name = os.path.basename(p)
         if not os.path.exists(os.path.join(base, d['inventoryIcon'])): bad.append((name, 'icon'))
         for o in d['orientations']:
-            layers = [l['image'] for l in o.get('imageLayers', [])] or [o['image']]
+            layers = o.get('imageLayers') or [{'image': o['image']}]
             sizes = set()
-            for ref in layers:
-                f, _, q = ref.partition('?'); f = os.path.join(base, f)
+            for l in layers:
+                ref = l['image']; f = os.path.join(base, ref)
+                if '?scale' in ref: bad.append((name, '?scale викидає пікселі малюнка')); continue
                 if not os.path.exists(f): bad.append((name, ref)); continue
-                s = float(q.split('=')[1]) if q else 1
+                s = l.get('scale', 1)
+                if 'transformation' in l and l['transformation'] != [[s, 0, 0], [0, s, 0], [0, 0, 1]]: bad.append((name, 'transformation'))
                 w, h = Image.open(f).size; sizes.add((w * s, h * s)); n += 1
             if len(sizes) != 1: bad.append((name, 'шари різного розміру', sizes)); continue
             if 'spaces' in o:                          # картинка має лежати в межах зайнятих тайлів

@@ -16,11 +16,47 @@
     {
       "imageLayers": [
         {
-          "image": "smartcraftterminalfloor.png?scalenearest=0.5",
-          "fullbright": true
+          "image": "smartcraftterminalfloor.png",
+          "fullbright": true,
+          "transformation": [
+            [
+              0.5,
+              0,
+              0
+            ],
+            [
+              0,
+              0.5,
+              0
+            ],
+            [
+              0,
+              0,
+              1
+            ]
+          ],
+          "scale": 0.5
         },
         {
-          "image": "smartcraftterminalfloorlit.png?scalenearest=0.5"
+          "image": "smartcraftterminalfloorlit.png",
+          "transformation": [
+            [
+              0.5,
+              0,
+              0
+            ],
+            [
+              0,
+              0.5,
+              0
+            ],
+            [
+              0,
+              0,
+              1
+            ]
+          ],
+          "scale": 0.5
         }
       ],
       "imagePosition": [
@@ -72,11 +108,47 @@
     {
       "imageLayers": [
         {
-          "image": "smartcraftterminal.png?scalenearest=0.5",
-          "fullbright": true
+          "image": "smartcraftterminal.png",
+          "fullbright": true,
+          "transformation": [
+            [
+              0.5,
+              0,
+              0
+            ],
+            [
+              0,
+              0.5,
+              0
+            ],
+            [
+              0,
+              0,
+              1
+            ]
+          ],
+          "scale": 0.5
         },
         {
-          "image": "smartcraftterminallit.png?scalenearest=0.5"
+          "image": "smartcraftterminallit.png",
+          "transformation": [
+            [
+              0.5,
+              0,
+              0
+            ],
+            [
+              0,
+              0.5,
+              0
+            ],
+            [
+              0,
+              0,
+              1
+            ]
+          ],
+          "scale": 0.5
         }
       ],
       "imagePosition": [

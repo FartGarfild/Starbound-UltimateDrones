@@ -16,7 +16,6 @@
   "inventoryIcon": "smartcombatdock3icon.png",
   "orientations": [
     {
-      "image": "smartcombatdock3.png?scalenearest=0.5",
       "imagePosition": [
         -14,
         0
@@ -125,6 +124,29 @@
           2,
           4
         ]
+      ],
+      "imageLayers": [
+        {
+          "image": "smartcombatdock3.png",
+          "transformation": [
+            [
+              0.5,
+              0,
+              0
+            ],
+            [
+              0,
+              0.5,
+              0
+            ],
+            [
+              0,
+              0,
+              1
+            ]
+          ],
+          "scale": 0.5
+        }
       ]
     }
   ],
