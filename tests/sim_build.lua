@@ -241,6 +241,12 @@ elseif SCENARIO == "tequila" then
   end
   local xs = {}
   for _, d in ipairs(s1) do xs[#xs + 1] = string.format("%.1f", d.x) end
+  local minGap, minPlayer = 99, 99
+  for i = 1, #s1 do
+    minPlayer = math.min(minPlayer, math.abs(s1[i].x - player.pos[1]))
+    for j = i + 1, #s1 do minGap = math.min(minGap, math.abs(s1[i].x - s1[j].x)) end
+  end
+  R.minGap = minGap; R.minPlayer = minPlayer
   R.n = #s1; R.seated = seated; R.onGround = onGround; R.still = still; R.facing = facing; R.seatsX = table.concat(xs, " ")
   player.pos = { 170, GROUND + 2.5 }
   run(5)

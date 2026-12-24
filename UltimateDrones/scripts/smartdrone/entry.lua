@@ -299,8 +299,13 @@ function SmartDroneEntry.updateIdle(st, dt)
     st.tequilaTimer = (st.tequilaTimer or 0) - dt
     if st.tequilaTimer <= 0 then
       st.tequilaTimer = 1.0
-      for id in pairs(st.home.drones or {}) do
-        world.sendEntityMessage(id, "smartDrone_tequila", st.idle and true or false)
+      -- кожен тарган отримує свій номер місця (сталий порядок), щоб не сідали один на одного
+      local ids = {}
+      for id in pairs(st.home.drones or {}) do ids[#ids + 1] = id end
+      table.sort(ids)
+      local seatCfg = { start = c.seatStart or 3, spacing = c.seatSpacing or 3 }
+      for i, id in ipairs(ids) do
+        world.sendEntityMessage(id, "smartDrone_tequila", st.idle and true or false, i, seatCfg)
       end
     end
   end

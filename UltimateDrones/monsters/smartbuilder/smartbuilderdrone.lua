@@ -52,7 +52,14 @@ function init()
   if message and message.setHandler then
     message.setHandler("smartDrone_dismiss", function(_, _, playerId) smartDrone_dismiss(playerId) end)
     -- гравець давно стоїть: сісти поруч і випити текіли
-    message.setHandler("smartDrone_tequila", function(_, _, on) self.tequilaWanted = on and true or false end)
+    message.setHandler("smartDrone_tequila", function(_, _, on, idx, seat)
+      self.tequilaWanted = on and true or false
+      if type(idx) == "number" and idx ~= self.seatIndex then
+        self.seatIndex = idx
+        self.seatCfg = type(seat) == "table" and seat or nil
+        if self.state == "tequila" then self.seatPos = M.seat(self) end   -- номер змінився: пересісти
+      end
+    end)
   end
   pcall(monster.setDamageTeam, { type = "ghostly", team = 0 })
   pcall(monster.setAggressive, false)
@@ -141,23 +148,32 @@ local function solid(x, y)
 end
 
 -- місце на землі біля гравця: кожен тарган своє, ліворуч/праворуч
-local SEAT_OFFSETS = { 2, -2, 3, -3, 4, -4, 5, -5, 6, -6, 7, -7 }
 local FEET = 0.95          -- від центру спрайта (24x24) до лап, у тайлах
+-- місце біля гравця: номер i -> по черзі праворуч / ліворуч, все далі
+-- (номер видає рюкзак, тому двоє тарганів не сідають на одне місце)
+function M.seatOffset(i, cfg)
+  cfg = cfg or {}
+  local start, step = cfg.start or 3, cfg.spacing or 3
+  local k = math.floor((i - 1) / 2)
+  local side = (i % 2 == 1) and 1 or -1
+  return side * (start + k * step)
+end
+
 function M.seat(s)
   local hp = M.homePos(s)
-  local n = #SEAT_OFFSETS
-  local tries = {}
-  local first = (entity.id() or 0) % n
-  for i = 0, n - 1 do tries[#tries + 1] = SEAT_OFFSETS[(first + i) % n + 1] end
-  for _, off in ipairs(tries) do
-    local x = math.floor(hp[1] + off)
+  local i = s.seatIndex or ((entity.id() or 0) % 12 + 1)
+  local base = M.seatOffset(i, s.seatCfg)
+  local side = base >= 0 and 1 or -1
+  -- якщо на своєму місці немає землі - шукати далі в той самий бік (до 4 тайлів)
+  for shift = 0, 4 do
+    local x = math.floor(hp[1] + base + side * shift)
     for y = math.floor(hp[2]) + 1, math.floor(hp[2]) - 8, -1 do
       if solid(x, y) and not solid(x, y + 1) and not solid(x, y + 2) then
-        return { x + 0.5, y + 1 + FEET }
+        return { hp[1] + base + side * shift, y + 1 + FEET }
       end
     end
   end
-  return { hp[1] + tries[1], hp[2] }      -- землі нема: просто зависнути поруч
+  return { hp[1] + base, hp[2] }      -- землі нема: просто зависнути поруч
 end
 
 function M.report(s, result)

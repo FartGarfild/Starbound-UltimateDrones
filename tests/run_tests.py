@@ -146,7 +146,7 @@ def idle_combo():
 case('Сон рюкзака: комбо-дрони ховаються через 1 хв без руху, прокидаються від руху й шкоди', idle_combo)
 def idle_tequila():
     r, errs = runbuild('tequila', 0)
-    return (r['builtFirst'] == 6 and r['n'] == 4 and r['seated'] == 4 and r['onGround'] == 4 and r['still'] == 4 and r['facing'] == 4
+    return (r['builtFirst'] == 6 and r.get('minGap', 0) >= 2.5 and r.get('minPlayer', 0) >= 2.5 and r['n'] == 4 and r['seated'] == 4 and r['onGround'] == 4 and r['still'] == 4 and r['facing'] == 4
             and r['flyingAfterMove'] == 4 and r['nearAfterMove'] == 4 and r['seatedAgain'] == 4 and r['builtSecond'] == 9
             and r['dronesAfterUnequip'] == 0 and conserved(r, 100) and not errs), r
 case('Таргани: поки є робота — будують; без руху сідають на землю біля гравця й п’ють текілу; пішов — летять за ним', idle_tequila)
