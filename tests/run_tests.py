@@ -295,5 +295,29 @@ def grids():
     return not bad, bad
 case('Вікна: імена itemgrid і колбеки всіх кнопок/слотів (інакше гра падає)', grids)
 
+def object_art():
+    import json, re, glob
+    from PIL import Image
+    R = os.path.normpath(os.path.join(HERE, '..', 'UltimateDrones')); bad = []; n = 0
+    for p in glob.glob(R + '/objects/*/*.object'):
+        d = json.loads(re.sub(r'//[^\n]*', '', open(p).read())); base = os.path.dirname(p); name = os.path.basename(p)
+        if not os.path.exists(os.path.join(base, d['inventoryIcon'])): bad.append((name, 'icon'))
+        for o in d['orientations']:
+            layers = [l['image'] for l in o.get('imageLayers', [])] or [o['image']]
+            sizes = set()
+            for ref in layers:
+                f, _, q = ref.partition('?'); f = os.path.join(base, f)
+                if not os.path.exists(f): bad.append((name, ref)); continue
+                s = float(q.split('=')[1]) if q else 1
+                w, h = Image.open(f).size; sizes.add((w * s, h * s)); n += 1
+            if len(sizes) != 1: bad.append((name, 'шари різного розміру', sizes)); continue
+            if 'spaces' in o:                          # картинка має лежати в межах зайнятих тайлів
+                (w, h), (px, py) = sizes.pop(), o['imagePosition']
+                xs = [s[0] for s in o['spaces']]; ys = [s[1] for s in o['spaces']]
+                if px < min(xs) * 8 or px + w > (max(xs) + 1) * 8 or py < min(ys) * 8 or py + h > (max(ys) + 1) * 8:
+                    bad.append((name, 'картинка вилазить за тайли', px, w))
+    return not bad and n > 0, bad
+case('Об’єкти: картинки, шари світіння й іконки на місці, малюнок у межах своїх тайлів', object_art)
+
 print(f'\n{sum(results)}/{len(results)} сценаріїв пройдено')
 sys.exit(0 if all(results) else 1)

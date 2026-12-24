@@ -14,23 +14,113 @@
   "inventoryIcon": "smartcraftterminalicon.png",
   "orientations": [
     {
-      "image": "smartcraftterminal.png",
+      "imageLayers": [
+        {
+          "image": "smartcraftterminalfloor.png?scalenearest=0.5",
+          "fullbright": true
+        },
+        {
+          "image": "smartcraftterminalfloorlit.png?scalenearest=0.5"
+        }
+      ],
       "imagePosition": [
-        -12,
+        -8,
         0
       ],
-      "spaceScan": 0.1,
+      "spaces": [
+        [
+          -1,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          -1,
+          1
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          -1,
+          2
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ]
+      ],
       "anchors": [
         "bottom"
       ]
     },
     {
-      "image": "smartcraftterminal.png",
+      "imageLayers": [
+        {
+          "image": "smartcraftterminal.png?scalenearest=0.5",
+          "fullbright": true
+        },
+        {
+          "image": "smartcraftterminallit.png?scalenearest=0.5"
+        }
+      ],
       "imagePosition": [
-        -12,
+        -8,
         0
       ],
-      "spaceScan": 0.1,
+      "spaces": [
+        [
+          -1,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          -1,
+          1
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          -1,
+          2
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ]
+      ],
       "anchors": [
         "background"
       ]
