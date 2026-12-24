@@ -1,6 +1,6 @@
 {
   "frameGrid": {
-    "size": [ 16, 16 ],
+    "size":[24,24],
     "dimensions": [ 2, 1 ],
     "names": [ [ "idle.1", "idle.2" ] ]
   }
